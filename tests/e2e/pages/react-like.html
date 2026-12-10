@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Controlled form</title></head>
+<body style="font:16px system-ui;max-width:520px;margin:24px auto">
+<h1>Sign up</h1>
+<div id="root"></div>
+<pre id="state">{}</pre>
+<script>
+// Reproduces how React tracks controlled inputs: it installs its own `value`
+// property on the element, so a plain `el.value = x` updates React's tracker and
+// the following input event is ignored. Only the native prototype setter works.
+const state = {};
+function controlled(input, name) {
+  let tracked = '';
+  const proto = Object.getPrototypeOf(input);
+  const native = Object.getOwnPropertyDescriptor(proto, 'value');
+  Object.defineProperty(input, 'value', {
+    configurable: true,
+    get() { return native.get.call(this); },
+    set(v) { tracked = '' + v; native.set.call(this, v); },
+  });
+  input.addEventListener('input', () => {
+    if (native.get.call(input) !== tracked) {            // "value actually changed"
+      tracked = native.get.call(input);
+      state[name] = tracked;
+      document.getElementById('state').textContent = JSON.stringify(state);
+    }
+  });
+}
+for (const [label, name, type] of [['First name', 'first', 'text'], ['Last name', 'last', 'text'], ['Email', 'email', 'email'], ['Phone', 'phone', 'tel']]) {
+  const wrap = document.createElement('div');
+  const id = 'c-' + name;
+  wrap.innerHTML = '<label for="' + id + '">' + label + '</label><br><input id="' + id + '" type="' + type + '">';
+  document.getElementById('root').append(wrap);
+  controlled(wrap.querySelector('input'), name);
+}
+</script>
+</body></html>

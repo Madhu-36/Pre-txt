@@ -1,0 +1,62 @@
+/* Pre-Txt shared design tokens and components (popup + dashboard).
+   The accent is spirit-duplicator violet: the ink of the original "type it once, copy it everywhere" machine. */
+:root {
+  color-scheme: light dark;
+  --paper: #F6F5FA;
+  --card: #FFFFFF;
+  --ink: #1C1A2E;
+  --muted: #5E5A78;
+  --line: #DCD8EC;
+  --ditto: #5B3FC4;
+  --ditto-ink: #FFFFFF;
+  --ditto-soft: #E9E4FA;
+  --ok: #1B7A4F;
+  --warn: #9A5B00;
+  --bad: #B3261E;
+  --radius: 12px;
+  --sans: "Segoe UI Variable Text", "SF Pro Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14121F; --card: #1D1A2D; --ink: #EDEBFA; --muted: #A9A4C6; --line: #34304D;
+    --ditto: #A592FF; --ditto-ink: #14121F; --ditto-soft: #2A2450; --ok: #5AD19A; --warn: #F0B14E; --bad: #FF8A80;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ditto); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+
+.wordmark { font-weight: 800; letter-spacing: .01em; }
+.wordmark::after { content: ""; display: inline-block; width: 3px; height: .95em; margin-left: 4px; vertical-align: -.12em; background: var(--ditto); border-radius: 1px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 9px; padding: 7px 13px; font-weight: 600; }
+.btn:hover:not([disabled]) { border-color: var(--ditto); }
+.btn.pri { background: var(--ditto); border-color: var(--ditto); color: var(--ditto-ink); }
+.btn.pri:hover:not([disabled]) { filter: brightness(1.08); }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, var(--line)); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.quiet:hover:not([disabled]) { color: var(--ink); background: var(--ditto-soft); border-color: transparent; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.btn.big { padding: 11px 16px; font-size: 15px; width: 100%; }
+
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+input[type=text], input[type=email], input[type=tel], input[type=url], input[type=password], input[type=month], input[type=date], input[type=number], select, textarea {
+  width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; min-width: 0;
+}
+textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+input[type=checkbox], input[type=radio] { accent-color: var(--ditto); width: 16px; height: 16px; }
+.status { min-height: 1.4em; font-size: 13px; }
+.status.ok { color: var(--ok); }
+.status.bad { color: var(--bad); }
+.status.warn { color: var(--warn); }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.muted { color: var(--muted); }

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Late form</title></head>
+<body style="font:16px system-ui;max-width:520px;margin:24px auto">
+<h1>Single page app</h1>
+<div id="mount">Loading…</div>
+<script>
+setTimeout(() => {
+  document.getElementById('mount').innerHTML =
+    '<form onsubmit="return false"><label for="a">First name</label><input id="a" name="fname"><br><label for="b">Last name</label><input id="b" name="lname"><br><label for="c">Email</label><input id="c" type="email"></form>';
+}, 1500);
+</script>
+</body></html>

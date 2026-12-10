@@ -1,0 +1,18 @@
+body { width: 340px; }
+#app > .status:empty { min-height: 0; margin-top: -12px; }
+#app { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.head { display: flex; align-items: baseline; justify-content: space-between; }
+.head .wordmark { font-size: 18px; }
+.head .tag { font-size: 12px; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 12px; display: flex; flex-direction: column; gap: 9px; }
+.card h2 { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg label { display: flex; justify-content: center; padding: 6px 4px; cursor: pointer; font-weight: 600; font-size: 13px; background: var(--paper); }
+.seg label + label { border-left: 1px solid var(--line); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--ditto); color: var(--ditto-ink); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--ditto); outline-offset: -2px; }
+.hint { font-size: 12px; color: var(--muted); }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.links { display: flex; justify-content: space-between; }

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Web component form</title></head>
+<body style="font:16px system-ui;max-width:520px;margin:24px auto">
+<h1>Contact us</h1>
+<contact-form></contact-form>
+<script>
+customElements.define('contact-form', class extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = '<label>First name <input name="fn"></label><br><label>Email <input type="email" name="em"></label><br><label>City <input name="city"></label>';
+  }
+});
+</script>
+</body></html>

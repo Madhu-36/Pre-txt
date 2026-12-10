@@ -1,0 +1,16 @@
+{
+  "name": "pre-txt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pre-Txt: a browser extension that turns free-form personal info into filled-in web forms.",
+  "scripts": {
+    "test": "node --test",
+    "test:e2e": "node tests/e2e/run.cjs && node tests/e2e/ui.cjs",
+    "icons": "python3 tools/make_icons.py"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  },
+  "license": "MIT"
+}

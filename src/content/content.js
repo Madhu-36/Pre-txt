@@ -390,6 +390,7 @@
           e.el.dispatchEvent(new Event('change', { bubbles: true }));
         } else if (e.kind === 'select') {
           e.el.selectedIndex = e.prev;
+          e.el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
           e.el.dispatchEvent(new Event('change', { bubbles: true }));
         } else if (e.kind === 'radio') {
           if (e.prev >= 0) e.els[e.prev].click();
@@ -421,8 +422,10 @@
     const res = await send({ type: 'plan', descriptors: ds, includeSensitive });
     if (!res.ok) return res;
     const { plan } = res;
+    const byId = new Map(ds.map((d) => [d.id, d]));
     const rows = [];
     for (const r of plan.rows) {
+      r.maxLength = (byId.get(r.fieldId) && byId.get(r.fieldId).maxLength) || 0;
       const ent = registry.get(r.fieldId);
       const existing = ent ? currentValue(ent) : '';
       if (existing && r.kind !== 'select' && !r.locked) {
@@ -773,6 +776,20 @@ select.val { font-family: inherit; }
 
   function rowView(r) {
     const off = !r.checked || r.locked;
+    const warnEl = h('div', { class: 'note warn' }, r.blocked || r.warn || '');
+    const cb = h('input', {
+      type: 'checkbox',
+      checked: r.checked && !r.locked,
+      disabled: r.locked || !!r.blocked,
+      'aria-label': `Fill ${r.label}`,
+      'data-k': `cb-${r.fieldId}`,
+      onchange: (e) => {
+        r.checked = e.target.checked;
+        r.noteDirty = true;
+        render();
+      },
+    });
+    let rowEl;
     let control;
     if (r.locked) control = h('div', { class: 'note' }, 'Protected. Unlock below to include it.');
     else if (r.kind === 'text' || r.kind === 'textarea') {
@@ -782,7 +799,28 @@ select.val { font-family: inherit; }
           { class: 'val', 'aria-label': `${r.label} value`, onchange: (e) => (r.value = e.target.value) },
           r.alternatives.map((a) => h('option', { value: a.value, selected: a.value === r.value }, a.display)),
         );
-      } else control = h('input', { class: 'val', value: r.value, 'aria-label': `${r.label} value`, oninput: (e) => (r.value = e.target.value) });
+      } else {
+        control = h('input', {
+          class: 'val',
+          value: r.value,
+          'aria-label': `${r.label} value`,
+          oninput: (e) => {
+            r.value = e.target.value;
+            if (r.maxLength > 0) {
+              const wasBlocked = !!r.blocked;
+              const over = r.value.length > r.maxLength;
+              r.blocked = over ? `Too long for this field (max ${r.maxLength})` : '';
+              if (over) r.checked = false;
+              else if (wasBlocked && r.value.trim()) r.checked = true;
+              cb.checked = r.checked && !r.locked;
+              cb.disabled = r.locked || !!r.blocked;
+              warnEl.textContent = r.blocked || r.warn || '';
+              if (rowEl) rowEl.className = `row${!r.checked || r.locked ? ' off' : ''}`;
+              updateFillButton();
+            }
+          },
+        });
+      }
     } else if (r.alternatives.length > 1) {
       control = h(
         'select',
@@ -801,26 +839,16 @@ select.val { font-family: inherit; }
       );
     } else control = h('div', { class: 'static' }, r.display);
 
-    return h(
+    rowEl = h(
       'div',
       { class: `row${off ? ' off' : ''}` },
-      h('input', {
-        type: 'checkbox',
-        checked: r.checked && !r.locked,
-        disabled: r.locked || !!r.blocked,
-        'aria-label': `Fill ${r.label}`,
-        'data-k': `cb-${r.fieldId}`,
-        onchange: (e) => {
-          r.checked = e.target.checked;
-          r.noteDirty = true;
-          render();
-        },
-      }),
+      cb,
       h('div', { class: 'top' }, h('button', { class: 'name', title: 'Show this field on the page', onclick: () => scrollToField(r.fieldId) }, r.label), r.pageLabel && r.pageLabel.toLowerCase() !== r.label.toLowerCase() ? h('span', { class: 'plabel', title: 'The label on the page' }, r.pageLabel) : null, r.locked ? null : confidenceTag(r.level)),
       control,
-      h('div', { class: 'note warn' }, r.blocked || r.warn || ''),
+      warnEl,
       r.note ? h('div', { class: 'note' }, r.note) : null,
     );
+    return rowEl;
   }
 
   async function draftWithAI(q) {

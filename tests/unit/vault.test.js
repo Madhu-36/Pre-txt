@@ -269,3 +269,17 @@ test('emptyVaultData is already normalized', () => {
   assert.deepEqual(normalizeVaultData(d).settings, d.settings);
   assert.ok(VaultError);
 });
+
+test('schema: duplicate IDs are regenerated and document sizes are clamped', () => {
+  const p = normalizeProfile({
+    custom: [{ id: 'dup', name: 'A', value: '1' }, { id: 'dup', name: 'B', value: '2' }],
+    documents: [
+      { id: 'd1', name: 'cv.pdf', size: -50, data: 'AA==' },
+      { id: 'd1', name: 'cl.pdf', size: Number.POSITIVE_INFINITY, data: 'BB==' },
+    ],
+  });
+  assert.notEqual(p.custom[0].id, p.custom[1].id);
+  assert.notEqual(p.documents[0].id, p.documents[1].id);
+  assert.equal(p.documents[0].size, 0);
+  assert.equal(p.documents[1].size, 0);
+});

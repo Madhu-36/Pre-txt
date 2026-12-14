@@ -182,6 +182,15 @@ export const SENSITIVE_SCALARS = new Set(
 const str = (v, max = 5000) => (typeof v === 'string' ? v.slice(0, max) : typeof v === 'number' ? String(v) : '');
 const idOr = (v, prefix) => (typeof v === 'string' && v && v.length < 80 ? v : uid(prefix));
 
+function dedupeIds(items, prefix) {
+  const seen = new Set();
+  for (const item of items) {
+    while (seen.has(item.id)) item.id = uid(prefix);
+    seen.add(item.id);
+  }
+  return items;
+}
+
 export function emptyProfile(name = 'Personal') {
   const p = { id: uid('p'), name, fields: {} };
   for (const s of LIST_SECTIONS) p[s.listKey] = [];
@@ -242,31 +251,40 @@ export function normalizeProfile(raw) {
       const first = items.findIndex((i) => i.isDefault);
       items.forEach((i, idx) => (i.isDefault = idx === (first === -1 ? 0 : first)));
     }
-    p[s.listKey] = items;
+    p[s.listKey] = dedupeIds(items, s.listKey.slice(0, 3));
   }
 
-  p.custom = (Array.isArray(raw?.custom) ? raw.custom : [])
-    .slice(0, 100)
-    .map((c) => ({
-      id: idOr(c?.id, 'cu'),
-      name: str(c?.name, 100).trim(),
-      aliases: str(c?.aliases, 300),
-      value: str(c?.value, 4000),
-      sensitive: c?.sensitive === true,
-    }))
-    .filter((c) => c.name);
+  p.custom = dedupeIds(
+    (Array.isArray(raw?.custom) ? raw.custom : [])
+      .slice(0, 100)
+      .map((c) => ({
+        id: idOr(c?.id, 'cu'),
+        name: str(c?.name, 100).trim(),
+        aliases: str(c?.aliases, 300),
+        value: str(c?.value, 4000),
+        sensitive: c?.sensitive === true,
+      }))
+      .filter((c) => c.name),
+    'cu',
+  );
 
-  p.documents = (Array.isArray(raw?.documents) ? raw.documents : [])
-    .slice(0, 20)
-    .map((d) => ({
-      id: idOr(d?.id, 'doc'),
-      kind: DOC_KINDS.some(([k]) => k === d?.kind) ? d.kind : 'other',
-      name: str(d?.name, 200),
-      mime: str(d?.mime, 100) || 'application/octet-stream',
-      size: Number(d?.size) || 0,
-      data: typeof d?.data === 'string' ? d.data : '',
-    }))
-    .filter((d) => d.data);
+  p.documents = dedupeIds(
+    (Array.isArray(raw?.documents) ? raw.documents : [])
+      .slice(0, 20)
+      .map((d) => {
+        const size = Number(d?.size);
+        return {
+          id: idOr(d?.id, 'doc'),
+          kind: DOC_KINDS.some(([k]) => k === d?.kind) ? d.kind : 'other',
+          name: str(d?.name, 200),
+          mime: str(d?.mime, 100) || 'application/octet-stream',
+          size: Number.isFinite(size) && size > 0 ? size : 0,
+          data: typeof d?.data === 'string' ? d.data : '',
+        };
+      })
+      .filter((d) => d.data),
+    'doc',
+  );
 
   return p;
 }
@@ -359,17 +377,15 @@ export function emptyVaultData() {
 }
 
 export function normalizeVaultData(raw) {
-  const profiles = (Array.isArray(raw?.profiles) ? raw.profiles : []).slice(0, 20).map(normalizeProfile);
+  const profiles = dedupeIds((Array.isArray(raw?.profiles) ? raw.profiles : []).slice(0, 20).map(normalizeProfile), 'p');
   if (!profiles.length) profiles.push(emptyProfile('Personal'));
-  const seen = new Set();
-  for (const p of profiles) {
-    while (seen.has(p.id)) p.id = uid('p');
-    seen.add(p.id);
-  }
-  const answers = (Array.isArray(raw?.answers) ? raw.answers : [])
-    .slice(0, 2000)
-    .map(normalizeAnswer)
-    .filter(Boolean);
+  const answers = dedupeIds(
+    (Array.isArray(raw?.answers) ? raw.answers : [])
+      .slice(0, 2000)
+      .map(normalizeAnswer)
+      .filter(Boolean),
+    'ans',
+  );
   const fillLog = (Array.isArray(raw?.fillLog) ? raw.fillLog : []).slice(-200).map((l) => ({
     at: Number(l?.at) || 0,
     host: str(l?.host, 200),
@@ -409,6 +425,7 @@ export function sanitizeImport(raw) {
       .filter((it) => it && typeof it === 'object')
       .map((it) => {
         const c = sanitizeItem(s, it);
+        for (const f of s.itemFields) if (typeof c[f.key] === 'string') c[f.key] = c[f.key].trim();
         if (s.defaultable) c.isDefault = false;
         return c;
       })

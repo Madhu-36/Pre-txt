@@ -61,7 +61,7 @@ const NEVER_AC = /^(cc-|one-time-code|new-password|current-password|username|tra
 const SOCIAL = /linked ?in|git ?hub|twitter|facebook|instagram/;
 const BUSINESS = /company|business|organi[sz]ation|employer|school|college|university|institution/;
 const NOT_NAME =
-  /company|business|organi[sz]ation|employer|user|display|file|project|team|school|college|university|institution|reference|referee|manager|supervisor|emergency|spouse|parent|guardian|beneficiary|bank|card|account|domain|street|city|first|last|middle|nick|preferred|surname|family|given|job|pet|product|referral|referred/;
+  /company|business|organi[sz]ation|employer|user|display|file|project|team|school|college|university|institution|reference|referee|manager|supervisor|emergency|spouse|parent|guardian|beneficiary|bank|card|account|billing|shipping|recipient|holder|domain|street|city|first|last|middle|nick|preferred|surname|family|given|job|pet|product|referral|referred/;
 
 const birthCtx = (d) => /birth|dob/.test(norm(`${d.section || ''} ${d.nearby || ''}`));
 const prefixOptions = (d) =>
@@ -128,7 +128,7 @@ const RULES = [
   { key: 'link.linkedin', re: [/linked ?in/] },
   { key: 'link.github', re: [/git ?hub/] },
   { key: 'link.twitter', re: [/\btwitter\b/, /\bx (handle|profile|account|com)\b/] },
-  { key: 'link.portfolio', re: [/portfolio/, /\bbehance\b/, /\bdribbble\b/] },
+  { key: 'link.portfolio', re: [/portfolio/, /\bbehance\b/, /\bdribbble\b/, /\bkaggle\b/, /\bcodepen\b/] },
   {
     key: 'link.website',
     re: [/\b(website|web site|personal (site|page|url)|homepage|blog|web ?page|url)\b/],
@@ -164,7 +164,7 @@ const RULES = [
   { key: 'languages', re: [/\blanguages?\b/], not: [/programming|coding|preferred language|correspondence/] },
   {
     key: 'workAuthorization',
-    re: [/(authori[sz]ed|eligible|legally|legal right|permitted) to work/, /work (authori[sz]ation|permit|eligibility)/],
+    re: [/(authori[sz]ed|eligible|legally|legal right|permitted) to work/, /work (authori[sz]ation|permit|eligibility)/, /\bright to work\b/],
   },
   { key: 'requiresSponsorship', re: [/sponsorship/, /require.*visa/, /need.*visa/] },
   { key: 'salaryExpectation', re: [/\bsalary\b/, /\bcompensation\b/, /\bctc\b/, /expected (pay|rate)/, /desired (pay|rate)/, /pay expectation/] },

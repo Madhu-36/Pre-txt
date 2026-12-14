@@ -61,6 +61,8 @@ const CASES = [
   [f({ label: 'GitHub' }), 'link.github'],
   [f({ label: 'Twitter handle' }), 'link.twitter'],
   [f({ label: 'Portfolio' }), 'link.portfolio'],
+  [f({ label: 'Dribbble URL' }), 'link.portfolio'],
+  [f({ label: 'Kaggle profile' }), 'link.portfolio'],
   [f({ label: 'Personal website' }), 'link.website'],
   [f({ label: 'Website' }), 'link.website'],
 
@@ -84,6 +86,7 @@ const CASES = [
   [f({ label: 'Salary expectations' }), 'salaryExpectation'],
   [f({ label: 'Notice period' }), 'noticePeriod'],
   [f({ label: 'Are you legally authorized to work in the US?' }), 'workAuthorization'],
+  [f({ label: 'Do you have the right to work in the UK?' }), 'workAuthorization'],
   [f({ label: 'Will you require visa sponsorship?' }), 'requiresSponsorship'],
   [f({ label: 'Date of birth' }), 'dateOfBirth'],
   [f({ label: 'DOB' }), 'dateOfBirth'],
@@ -167,7 +170,7 @@ test('classify: PIN code is a postal code, but a bare PIN is skipped', () => {
 });
 
 test('classify: company-ish names do not become a person name', () => {
-  for (const label of ['Company name', 'School name', 'Project name', 'Manager name', 'Reference name', 'Display name', 'Team name']) {
+  for (const label of ['Company name', 'School name', 'Project name', 'Manager name', 'Reference name', 'Display name', 'Team name', 'Billing name', 'Recipient name']) {
     assert.notEqual(classify(f({ label })).key, 'fullName', label);
   }
 });

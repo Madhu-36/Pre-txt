@@ -130,6 +130,8 @@ test('providers: chat URL building', () => {
   assert.equal(buildChatUrl('http://localhost:11434/'), 'http://localhost:11434/v1/chat/completions');
   assert.equal(buildChatUrl('https://x.io/v1'), 'https://x.io/v1/chat/completions');
   assert.equal(buildChatUrl('https://x.io/v1/chat/completions'), 'https://x.io/v1/chat/completions');
+  assert.equal(buildChatUrl('javascript:alert(1)'), '');
+  assert.equal(buildChatUrl('not-a-url'), '');
   assert.equal(buildChatUrl(''), '');
 });
 
@@ -319,9 +321,10 @@ test('ai: JSON import reads fenced or chatty replies and sanitises them', async 
 });
 
 test('ai: output cleaning helpers', () => {
-  assert.equal(cleanAnswer('"Quoted answer."'), 'Quoted answer.');
+  assert.equal(cleanAnswer('<think>internal {draft}</think>\n"Quoted answer."'), 'Quoted answer.');
   assert.equal(cleanAnswer('```\ncode\n```'), 'code');
   assert.equal(cleanAnswer('- one\n- two'), 'one\ntwo');
+  assert.deepEqual(extractJson('<think>{"bad":1}</think>{"fields":{"firstName":"Ada"}}'), { fields: { firstName: 'Ada' } });
   assert.deepEqual(fitToLength('short', 10), { text: 'short', trimmed: false });
   assert.equal(fitToLength('word '.repeat(30), 22).text, 'word word word word');
 });

@@ -66,8 +66,16 @@ export const PROVIDER_ORDER = ['ollama', 'gemini', 'groq', 'openrouter', 'custom
 
 // "https://host", "https://host/v1" or a full ".../chat/completions" URL all work.
 export function buildChatUrl(endpoint) {
-  let e = String(endpoint || '').trim().replace(/\/+$/, '');
-  if (!e) return '';
+  const raw = String(endpoint || '').trim().replace(/\/+$/, '');
+  if (!raw) return '';
+  let u;
+  try {
+    u = new URL(raw);
+  } catch {
+    return '';
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+  const e = u.href.replace(/\/+$/, '');
   if (/\/chat\/completions$/.test(e)) return e;
   if (/\/v\d+$/.test(e)) return `${e}/chat/completions`;
   return `${e}/v1/chat/completions`;

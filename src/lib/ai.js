@@ -211,7 +211,7 @@ export const FREE_SYSTEM = `You help the user write text for forms and applicati
 // ---------- cleaning model output ----------
 
 export function cleanAnswer(text) {
-  let t = String(text || '').trim();
+  let t = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   t = t.replace(/^```[a-z]*\n?|\n?```$/gi, '').trim();
   t = t.replace(/\*\*(.*?)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/^\s*[-*•]\s+/gm, '');
   if (/^["“].*["”]$/s.test(t)) t = t.slice(1, -1).trim();
@@ -255,7 +255,7 @@ export async function askQuestion(settings, profile, { question, grounded = true
   const system = grounded ? ASK_SYSTEM : FREE_SYSTEM;
   const user = grounded ? `QUESTION: ${question}\n\nSAVED FACTS:\n${facts || '(nothing saved yet)'}` : question;
   const r = await complete(settings, { system, user, maxTokens: 800 }, opts);
-  return { ok: true, answer: cleanAnswer(r.text), provider: r.provider, model: r.model };
+  return { ok: true, answer: cleanAnswer(r.text), provider: r.provider, providerLabel: r.providerLabel, model: r.model };
 }
 
 export const PARSE_SYSTEM = `You extract personal profile data from pasted text and reply with JSON only (no prose, no code fences).
@@ -272,7 +272,10 @@ Use exactly this shape and omit anything you cannot find. Never guess or invent 
 List education and experience most recent first.`;
 
 export function extractJson(text) {
-  const t = String(text || '').replace(/^```[a-z]*\n?|\n?```$/gim, '').trim();
+  const t = String(text || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/^```[a-z]*\n?|\n?```$/gim, '')
+    .trim();
   const a = t.indexOf('{');
   const b = t.lastIndexOf('}');
   if (a === -1 || b <= a) throw new AIError('The model did not return JSON. Try again or use the offline reader.');

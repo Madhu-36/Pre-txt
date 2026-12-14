@@ -9,7 +9,7 @@ const vault = createVault({
   session: chromeArea(chrome.storage.session),
 });
 const router = createRouter({ vault, chromeApi: chrome });
-const { openPanelInTab, fillActiveTab } = router;
+const { openPanelInTab, fillActiveTab, revokeGrant } = router;
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!router.has(msg)) return false; // not ours (e.g. messages we send to content scripts)
@@ -37,12 +37,17 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === 'pretxt-fill-page') {
     await openPanelInTab(tab.id);
   } else if (info.menuItemId === 'pretxt-fill-field') {
+    const opts = info.frameId != null ? { frameId: info.frameId } : undefined;
     try {
-      await chrome.tabs.sendMessage(tab.id, { type: 'pretxt:fill-field' }, { frameId: info.frameId });
+      await chrome.tabs.sendMessage(tab.id, { type: 'pretxt:fill-field' }, opts);
     } catch {
       await openPanelInTab(tab.id, info.frameId);
     }
   }
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  revokeGrant(tabId);
 });
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {

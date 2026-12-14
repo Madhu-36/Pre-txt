@@ -176,6 +176,11 @@ test('router: locking or changing password revokes active tab grants', async () 
   assert.equal((await ask()).plan.rows[0].locked, false);
   await s.send({ type: 'changePassword', oldPassword: 'master-password', newPassword: 'new-master-password' });
   assert.equal((await ask()).plan.rows[0].locked, true);
+
+  assert.equal((await s.send({ type: 'verify', password: 'new-master-password' }, webPage(9))).verified, true);
+  assert.equal((await ask()).plan.rows[0].locked, false);
+  s.router.revokeGrant(9);
+  assert.equal((await ask()).plan.rows[0].locked, true);
 });
 
 test('router: doc handler serves only saved documents', async () => {

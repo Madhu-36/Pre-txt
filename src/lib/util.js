@@ -5,7 +5,12 @@ export function uid(prefix = 'id') {
 }
 
 export function normHost(h) {
-  return String(h || '').trim().toLowerCase().replace(/^www\./, '');
+  return String(h || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^(\[[^\]]+\]|[^:\s]+):\d+$/, '$1')
+    .replace(/\.+$/, '')
+    .replace(/^www\./, '');
 }
 
 export function hostFromUrl(u) {
@@ -35,7 +40,9 @@ export function norm(s) {
 
 export function truncate(s, n) {
   s = String(s ?? '');
-  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  if (n <= 0) return '';
+  if (s.length <= n) return s;
+  return n === 1 ? s.slice(0, 1) : s.slice(0, n - 1) + '…';
 }
 
 export function clampInt(v, min, max, fallback) {

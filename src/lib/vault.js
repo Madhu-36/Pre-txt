@@ -20,8 +20,8 @@ export class VaultError extends Error {
 }
 
 function assertPassword(pw) {
-  if (typeof pw !== 'string' || pw.length < 8) {
-    throw new VaultError('weak-password', 'Use a master password with at least 8 characters.');
+  if (typeof pw !== 'string' || pw.length < 8 || !/\S/.test(pw)) {
+    throw new VaultError('weak-password', 'Use a master password with at least 8 non-space characters.');
   }
 }
 

@@ -64,9 +64,13 @@ export function isEnvelope(env) {
     !!env &&
     typeof env === 'object' &&
     env.v === 1 &&
+    env.kdf === 'PBKDF2-SHA256' &&
     typeof env.salt === 'string' &&
+    env.salt.length > 0 &&
     typeof env.iv === 'string' &&
+    env.iv.length > 0 &&
     typeof env.ct === 'string' &&
+    env.ct.length > 0 &&
     Number.isInteger(env.iter) &&
     env.iter >= 1 &&
     env.iter <= 10_000_000

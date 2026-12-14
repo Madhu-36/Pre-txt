@@ -29,6 +29,10 @@ test('crypto: round trip, wrong password, tampering', async () => {
   const tampered = { ...env, ct: env.ct.slice(0, -4) + 'AAAA' };
   await assert.rejects(() => C.openEnvelope('correct horse', tampered), { code: 'wrong-password' });
   assert.equal(C.isEnvelope(env), true);
+  assert.equal(C.isEnvelope({ ...env, kdf: 'plain' }), false);
+  assert.equal(C.isEnvelope({ ...env, salt: '' }), false);
+  assert.equal(C.isEnvelope({ ...env, iv: '' }), false);
+  assert.equal(C.isEnvelope({ ...env, ct: '' }), false);
   assert.equal(C.isEnvelope({ ...env, iter: 1e12 }), false);
   assert.equal(C.isEnvelope(null), false);
 });
@@ -69,6 +73,7 @@ test('vault: create, lock, unlock; stored data is not plaintext', async () => {
 test('vault: weak password and duplicate creation are refused', async () => {
   const { vault } = newVault();
   await assert.rejects(() => vault.create('short'), { code: 'weak-password' });
+  await assert.rejects(() => vault.create('        '), { code: 'weak-password' });
   await vault.create('long-enough-password');
   await assert.rejects(() => vault.create('another-long-one'), { code: 'exists' });
 });

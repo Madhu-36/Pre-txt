@@ -101,6 +101,7 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
     unlock: {
       async run({ password }) {
         await vault.unlock(password);
+        grants.clear();
         return statusFor();
       },
     },
@@ -108,6 +109,7 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
     lock: {
       ext: true,
       async run() {
+        grants.clear();
         await vault.lock();
         return statusFor();
       },
@@ -153,6 +155,7 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
       ext: true,
       async run({ oldPassword, newPassword }) {
         await vault.changePassword(oldPassword, newPassword);
+        grants.clear();
         return {};
       },
     },
@@ -163,6 +166,7 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
       ext: true,
       async run({ envelope, password }) {
         await vault.importEnvelope(envelope, password);
+        grants.clear();
         return statusFor();
       },
     },
@@ -170,6 +174,7 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
     erase: {
       ext: true,
       async run() {
+        grants.clear();
         await vault.erase();
         return statusFor();
       },
@@ -343,5 +348,11 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
     }
   }
 
-  return { handle, has: (msg) => !!(msg && typeof msg.type === 'string' && handlers[msg.type]), openPanelInTab, fillActiveTab };
+  return {
+    handle,
+    has: (msg) => !!(msg && typeof msg.type === 'string' && handlers[msg.type]),
+    openPanelInTab,
+    fillActiveTab,
+    revokeGrant: (tabId) => grants.delete(tabId),
+  };
 }

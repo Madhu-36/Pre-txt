@@ -162,6 +162,22 @@ test('router: verifying from an extension page does not create a tab grant', asy
   assert.equal(r.plan.rows[0].locked, true);
 });
 
+test('router: locking or changing password revokes active tab grants', async () => {
+  const s = setup();
+  await ready(s);
+  const ask = () => s.send({ type: 'plan', includeSensitive: true, descriptors: [field({ label: 'Passport number' })] }, webPage(9));
+  assert.equal((await s.send({ type: 'verify', password: 'master-password' }, webPage(9))).verified, true);
+  assert.equal((await ask()).plan.rows[0].locked, false);
+  await s.send({ type: 'lock' });
+  await s.send({ type: 'unlock', password: 'master-password' }, webPage(9));
+  assert.equal((await ask()).plan.rows[0].locked, true);
+
+  assert.equal((await s.send({ type: 'verify', password: 'master-password' }, webPage(9))).verified, true);
+  assert.equal((await ask()).plan.rows[0].locked, false);
+  await s.send({ type: 'changePassword', oldPassword: 'master-password', newPassword: 'new-master-password' });
+  assert.equal((await ask()).plan.rows[0].locked, true);
+});
+
 test('router: doc handler serves only saved documents', async () => {
   const s = setup();
   await ready(s);

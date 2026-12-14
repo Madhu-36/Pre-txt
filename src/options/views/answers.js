@@ -150,14 +150,17 @@ export function renderAnswers(root) {
             markDirty('answers');
             query = '';
             filter = 'all';
+            search.value = '';
+            sel.value = 'all';
             draw();
           } }, 'Add an answer'),
           h('button', { class: 'btn', onclick: () => {
-            const blob = new Blob([JSON.stringify(state.data.answers, null, 2)], { type: 'application/json' });
-            const a = h('a', { href: URL.createObjectURL(blob), download: 'pre-txt-answers.json' });
+            const url = URL.createObjectURL(new Blob([JSON.stringify(state.data.answers, null, 2)], { type: 'application/json' }));
+            const a = h('a', { href: url, download: 'pre-txt-answers.json' });
             document.body.append(a);
             a.click();
             a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
           } }, 'Export as JSON'),
         ),
       ),

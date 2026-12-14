@@ -1,7 +1,7 @@
 import { h, clear } from '../../ui/dom.js';
 import { call } from '../../ui/api.js';
 import { state, markDirty } from '../state.js';
-import { uid } from '../../lib/util.js';
+import { upsertAnswer } from '../../lib/answers.js';
 import { configuredProvidersCount } from './shared.js';
 
 export function renderAsk(root) {
@@ -10,6 +10,9 @@ export function renderAsk(root) {
   const status = h('p', { class: 'status', role: 'status' });
   const out = h('div', { class: 'stack', style: 'margin-top:0' });
   const ask = h('button', { class: 'btn pri' }, 'Ask');
+  question.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !ask.disabled) ask.click();
+  });
 
   const configured = configuredProvidersCount();
 
@@ -39,10 +42,18 @@ export function renderAsk(root) {
           answer,
           h('p', { class: 'meta' }, `From ${result.provider} (${result.model}). Check it before you rely on it. You can edit it here.`),
           h('div', { class: 'actions' },
-            h('button', { class: 'btn', onclick: async () => { await navigator.clipboard.writeText(answer.value); saved.className = 'status ok'; saved.textContent = 'Copied.'; } }, 'Copy'),
+            h('button', { class: 'btn', onclick: async () => {
+              try {
+                await navigator.clipboard.writeText(answer.value);
+                saved.className = 'status ok';
+                saved.textContent = 'Copied.';
+              } catch {
+                saved.className = 'status bad';
+                saved.textContent = 'Could not copy to clipboard.';
+              }
+            } }, 'Copy'),
             h('button', { class: 'btn pri', onclick: () => {
-              const now = Date.now();
-              state.data.answers.push({ id: uid('ans'), question: q.slice(0, 1000), answer: answer.value, shortAnswer: '', tags: [], source: 'ai', status: 'draft', host: '', createdAt: now, updatedAt: now, history: [] });
+              upsertAnswer(state.data, { question: q.slice(0, 1000), answer: answer.value, source: 'ai', status: 'draft' });
               markDirty('answers');
               saved.className = 'status ok';
               saved.textContent = 'Saved to the Answer Bank as an unreviewed draft.';

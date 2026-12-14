@@ -32,7 +32,7 @@ Pre-Txt is a Manifest V3 extension with no build step. Plain ES modules everywhe
 
 - Only `router.js` touches decrypted data. Handlers marked `ext: true` (whole-vault read/write, backup, erase, AI chat and import, password change) refuse any sender that is not an extension page.
 - Content scripts can only: read status, unlock, verify the password, request a plan for descriptors they send, fetch the document for an upload they were told about, save an answer, draft an answer, log a fill and read/write the rule for their own site.
-- The protected-field grant is held in the worker's memory, keyed by tab, and expires after two minutes.
+- The protected-field grant is held in the worker's memory, keyed by tab, expires after two minutes, and is revoked on lock, unlock, password change, backup restore, erase, or tab close.
 - AI requests are built in `ai.js` from an explicit allow-list of profile facts (`profileFacts`). Contact details, addresses, dates of birth and ID numbers are not on it.
 
 ## Data model
@@ -51,4 +51,4 @@ One JSON document, encrypted as a unit (`schema.js`):
 
 ## Testing seams
 
-`createVault` takes storage adapters and a clock; `createRouter` takes a `chromeApi` object; `ai.complete` takes a `fetchImpl`. That is what lets 179 unit tests and the browser suite run without a real extension host.
+`createVault` takes storage adapters and a clock; `createRouter` takes a `chromeApi` object; `ai.complete` takes a `fetchImpl`. That is what lets 193 unit tests and the browser suite run without a real extension host.

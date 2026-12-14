@@ -43,8 +43,13 @@ function gate(kind, { keepData = false } = {}) {
     status.textContent = '';
     if (create) {
       if (pw.value.length < 8) return void (status.textContent = 'Use at least 8 characters.');
+      if (!/\S/.test(pw.value)) return void (status.textContent = 'Password cannot be only spaces.');
       if (pw.value !== pw2.value) return void (status.textContent = 'The two passwords do not match.');
       if (!ack.checked) return void (status.textContent = 'Please confirm you understand the password cannot be recovered.');
+    } else if (!pw.value) {
+      status.textContent = 'Enter your master password.';
+      pw.focus();
+      return;
     }
     submit.disabled = true;
     try {
@@ -129,7 +134,19 @@ function shell() {
     TABS.map(([id, label]) => h('button', { class: 'tab', 'data-tab': id, onclick: () => showTab(id) }, label)),
     h('div', { class: 'spacer' }),
     saveEl,
-    h('button', { class: 'btn', onclick: async () => { await flush(); await call('lock'); await boot(); } }, 'Lock now'),
+    h('button', {
+      class: 'btn',
+      onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try {
+          await flush();
+          await call('lock');
+          await boot();
+        } finally {
+          e.currentTarget.disabled = false;
+        }
+      },
+    }, 'Lock now'),
   );
   clear(root).append(h('div', { class: 'shell' }, nav, viewEl));
   state.listeners.saveStatus = updateSaveStatus;

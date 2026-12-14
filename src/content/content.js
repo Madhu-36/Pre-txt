@@ -681,14 +681,25 @@ select.val { font-family: inherit; }
     results: null,
   };
 
+  let lastFocusEl = null;
+
   function closePanel() {
     S.view = 'closed';
     S.unlocking = null;
     removeEl('panel');
     if (pillWanted) showPill();
+    if (lastFocusEl && lastFocusEl.isConnected && typeof lastFocusEl.focus === 'function') {
+      try {
+        lastFocusEl.focus({ preventScroll: true });
+      } catch {
+        /* element cannot receive focus */
+      }
+    }
+    lastFocusEl = null;
   }
 
   async function openPanel() {
+    if (S.view === 'closed') lastFocusEl = document.activeElement;
     ensureHost();
     removeEl('pill');
     removeEl('toast');
@@ -1139,11 +1150,27 @@ select.val { font-family: inherit; }
         put(footer, h('div', { class: 'pw' }, pw, h('button', { class: 'btn pri', disabled: S.busy, onclick: () => submitUnlock(pw) }, 'Unlock')), S.pwError ? h('p', { class: 'msg err', role: 'alert' }, S.pwError) : null);
         setTimeout(() => pw.focus(), 0);
       }
+      const toggleable = S.rows.filter((r) => !r.locked && !r.blocked);
+      const anyChecked = toggleable.some((r) => r.checked);
       footer.append(
         h(
           'div',
           { class: 'line' },
-          h('button', { class: 'btn', onclick: closePanel }, 'Close'),
+          h(
+            'div',
+            { class: 'acts' },
+            h('button', { class: 'btn', onclick: closePanel }, 'Close'),
+            toggleable.length >= 2
+              ? h('button', {
+                  class: 'btn',
+                  onclick: () => {
+                    const next = !anyChecked;
+                    for (const r of toggleable) r.checked = next;
+                    render();
+                  },
+                }, anyChecked ? 'Deselect all' : 'Select all')
+              : null,
+          ),
           (ui.fillBtn = h('button', { class: 'btn pri', disabled: n === 0 || S.busy, onclick: doFill }, S.busy ? 'Filling…' : `Fill ${n} selected`)),
         ),
       );

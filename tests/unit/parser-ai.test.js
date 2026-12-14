@@ -92,6 +92,26 @@ test('parser: address lines with digits are parsed from labelled notes', () => {
   assert.equal(r.addresses[0].city, 'London');
 });
 
+test('parser: work auth, emergency contact, cgpa, and portfolio links are parsed', () => {
+  const r = parseFreeText(`Work authorization: Yes
+Visa sponsorship: No
+Expected salary: $120k
+CGPA: 3.95
+Graduation year: 2024
+School: MIT
+Emergency contact: Charles Babbage
+Emergency phone: +1 555 222 3333
+Portfolio: dribbble.com/ada`);
+  assert.equal(r.fields.workAuthorization, 'Yes');
+  assert.equal(r.fields.requiresSponsorship, 'No');
+  assert.equal(r.fields.salaryExpectation, '$120k');
+  assert.equal(r.fields.emergencyName, 'Charles Babbage');
+  assert.equal(r.fields.emergencyPhone, '+1 555 222 3333');
+  assert.equal(r.education[0].gpa, '3.95');
+  assert.equal(r.education[0].endDate, '2024');
+  assert.deepEqual([r.links[0].kind, r.links[0].url], ['portfolio', 'https://dribbble.com/ada']);
+});
+
 // ---------- AI ----------
 
 const settings = (over = {}) => {

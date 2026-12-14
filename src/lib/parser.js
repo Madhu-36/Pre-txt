@@ -55,23 +55,25 @@ const LABELS = {
   gender: ['field', 'gender'], sex: ['field', 'gender'], pronouns: ['field', 'pronouns'],
   nationality: ['field', 'nationality'], citizenship: ['field', 'nationality'],
   email: ['email', ''], 'e mail': ['email', ''], mail: ['email', ''],
-  phone: ['phone', ''], mobile: ['phone', ''], cell: ['phone', ''], tel: ['phone', ''], telephone: ['phone', ''], 'phone number': ['phone', ''],
+  phone: ['phone', ''], mobile: ['phone', ''], 'mobile number': ['phone', ''], cell: ['phone', ''], tel: ['phone', ''], telephone: ['phone', ''], 'phone number': ['phone', ''], 'phone no': ['phone', ''],
   address: ['addr', 'line1'], street: ['addr', 'line1'], 'street address': ['addr', 'line1'], 'address line 1': ['addr', 'line1'],
   'address line 2': ['addr', 'line2'], apt: ['addr', 'line2'], apartment: ['addr', 'line2'], suite: ['addr', 'line2'],
   city: ['addr', 'city'], town: ['addr', 'city'],
   state: ['addr', 'state'], province: ['addr', 'state'], region: ['addr', 'state'],
-  zip: ['addr', 'postalCode'], 'zip code': ['addr', 'postalCode'], zipcode: ['addr', 'postalCode'], 'postal code': ['addr', 'postalCode'], postcode: ['addr', 'postalCode'],
+  zip: ['addr', 'postalCode'], 'zip code': ['addr', 'postalCode'], zipcode: ['addr', 'postalCode'], 'postal code': ['addr', 'postalCode'], postal: ['addr', 'postalCode'], postcode: ['addr', 'postalCode'], 'pin code': ['addr', 'postalCode'],
   country: ['addr', 'country'],
-  linkedin: ['link', 'linkedin'], github: ['link', 'github'], twitter: ['link', 'twitter'],
+  linkedin: ['link', 'linkedin'], github: ['link', 'github'], twitter: ['link', 'twitter'], x: ['link', 'twitter'],
   website: ['link', 'website'], site: ['link', 'website'], portfolio: ['link', 'portfolio'], blog: ['link', 'website'], url: ['link', 'website'],
   skills: ['field', 'skills'], languages: ['field', 'languages'],
   summary: ['field', 'summary'], about: ['field', 'summary'], bio: ['field', 'summary'], profile: ['field', 'summary'],
-  salary: ['field', 'salaryExpectation'], 'salary expectation': ['field', 'salaryExpectation'],
+  'work authorization': ['field', 'workAuthorization'], 'visa sponsorship': ['field', 'requiresSponsorship'], sponsorship: ['field', 'requiresSponsorship'],
+  salary: ['field', 'salaryExpectation'], 'salary expectation': ['field', 'salaryExpectation'], 'expected salary': ['field', 'salaryExpectation'], ctc: ['field', 'salaryExpectation'],
   'notice period': ['field', 'noticePeriod'], availability: ['field', 'noticePeriod'],
+  'emergency contact': ['field', 'emergencyName'], 'emergency phone': ['field', 'emergencyPhone'], 'emergency relationship': ['field', 'emergencyRelationship'],
   company: ['exp', 'company'], employer: ['exp', 'company'], 'current company': ['exp', 'company'],
   'job title': ['exp', 'title'], position: ['exp', 'title'], role: ['exp', 'title'], 'current title': ['exp', 'title'],
   school: ['edu', 'school'], university: ['edu', 'school'], college: ['edu', 'school'],
-  degree: ['edu', 'degree'], major: ['edu', 'field'], 'field of study': ['edu', 'field'], gpa: ['edu', 'gpa'],
+  degree: ['edu', 'degree'], major: ['edu', 'field'], 'field of study': ['edu', 'field'], gpa: ['edu', 'gpa'], cgpa: ['edu', 'gpa'], 'graduation year': ['edu', 'endDate'],
 };
 
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
@@ -90,6 +92,7 @@ function linkKind(url) {
   if (host.endsWith('linkedin.com')) return 'linkedin';
   if (host.endsWith('github.com')) return 'github';
   if (host === 'twitter.com' || host === 'x.com' || host.endsWith('.twitter.com')) return 'twitter';
+  if (host.endsWith('behance.net') || host.endsWith('dribbble.com')) return 'portfolio';
   return 'website';
 }
 
@@ -163,7 +166,7 @@ export function parseFreeText(text) {
   }
 
   // 4. links
-  const urlRe = /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:linkedin\.com|github\.com|twitter\.com|x\.com)\/[^\s<>"']+/gi;
+  const urlRe = /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:linkedin\.com|github\.com|twitter\.com|x\.com|behance\.net|dribbble\.com)\/[^\s<>"']+/gi;
   for (const u of raw.match(urlRe) || []) {
     const url = cleanUrl(u);
     out.links.push({ kind: linkKind(url), url });

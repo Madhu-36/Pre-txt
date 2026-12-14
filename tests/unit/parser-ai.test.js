@@ -233,6 +233,10 @@ const profile = normalizeProfile({
   addresses: [{ line1: '12 Analytical St', city: 'London' }],
   experience: [{ company: 'Babbage & Co', title: 'Engineer', startDate: '2013-01', current: true, description: 'Built engines.' }],
   education: [{ school: 'University of London', degree: 'BSc', field: 'Mathematics', startDate: '2008-09', endDate: '2012-06' }],
+  custom: [
+    { name: 'Security clearance', aliases: 'clearance level, active clearance', value: 'Public Trust', sensitive: false },
+    { name: 'Secret code', aliases: 'pin', value: 'TOP-SECRET-99', sensitive: true },
+  ],
 });
 
 test('ai: facts shared with the model never include contact details or IDs', () => {
@@ -240,10 +244,12 @@ test('ai: facts shared with the model never include contact details or IDs', () 
   assert.match(facts, /Ada Lovelace/);
   assert.match(facts, /Engineer at Babbage & Co \(2013-01 to present\)/);
   assert.match(facts, /BSc in Mathematics at University of London/);
-  for (const secret of ['ada@example.com', '555-123-4567', '12 Analytical St', 'X1234567', '$100k']) {
+  for (const secret of ['ada@example.com', '555-123-4567', '12 Analytical St', 'X1234567', '$100k', 'TOP-SECRET-99']) {
     assert.ok(!facts.includes(secret), `leaked ${secret}`);
   }
   assert.match(profileFacts(profile, 'What are your salary expectations?'), /\$100k/); // only when relevant
+  assert.match(profileFacts(profile, 'Do you hold an active clearance?'), /Security clearance: Public Trust/);
+  assert.ok(!profileFacts(profile, 'What is your secret code pin?').includes('TOP-SECRET-99'));
 });
 
 test('ai: form answers are cleaned, length-limited, and NEEDS_INFO is surfaced', async () => {

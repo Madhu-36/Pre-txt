@@ -169,7 +169,9 @@ export function profileFacts(profile, question = '', { maxChars = 6000 } = {}) {
     if (f.requiresSponsorship) lines.push(`Needs visa sponsorship: ${f.requiresSponsorship}`);
   }
   for (const c of profile.custom || []) {
-    if (!c.sensitive && c.value && q && q.includes(c.name.toLowerCase())) lines.push(`${c.name}: ${c.value}`);
+    if (c.sensitive || !c.value || !q) continue;
+    const terms = [c.name, ...String(c.aliases || '').split(',')].map((x) => x.trim().toLowerCase()).filter((x) => x.length >= 2);
+    if (terms.some((t) => q.includes(t))) lines.push(`${c.name}: ${c.value}`);
   }
 
   return truncate(lines.join('\n'), maxChars);

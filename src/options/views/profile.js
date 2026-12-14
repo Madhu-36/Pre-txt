@@ -15,7 +15,7 @@ function fieldEl(f, value, onInput, { masked = false } = {}) {
     return h('label', { class: 'check wide' }, h('input', { type: 'checkbox', checked: !!value, onchange: (e) => onInput(e.target.checked) }), f.label);
   }
   let input;
-  if (f.type === 'textarea') input = h('textarea', { rows: '3', placeholder: f.placeholder || '', oninput: (e) => onInput(e.target.value) });
+  if (f.type === 'textarea') input = h('textarea', { rows: '3', class: masked ? 'masked' : '', placeholder: f.placeholder || '', oninput: (e) => onInput(e.target.value) });
   else if (f.type === 'select') {
     input = h('select', { onchange: (e) => onInput(e.target.value) }, f.options.map(([v, l]) => h('option', { value: v, selected: v === value }, l)));
   } else {
@@ -139,7 +139,7 @@ function customSection(profile) {
         h(
           'div',
           { class: 'top' },
-          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: c.sensitive, onchange: (e) => { c.sensitive = e.target.checked; markDirty('profiles'); } }), 'Protected (ask for my password before filling)'),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: c.sensitive, onchange: (e) => { c.sensitive = e.target.checked; markDirty('profiles'); rebuild(); } }), 'Protected (ask for my password before filling)'),
           iconBtn('Remove', 'Remove', () => { profile.custom.splice(i, 1); markDirty('profiles'); rebuild(); }),
         ),
         h(
@@ -147,7 +147,7 @@ function customSection(profile) {
           { class: 'grid' },
           fieldEl({ label: 'Name', placeholder: 'Frequent flyer number' }, c.name, (v) => { c.name = v; markDirty('profiles'); }),
           fieldEl({ label: 'Other names it may go by', placeholder: 'FF number, miles ID' }, c.aliases, (v) => { c.aliases = v; markDirty('profiles'); }),
-          fieldEl({ label: 'Value', type: 'textarea' }, c.value, (v) => { c.value = v; markDirty('profiles'); }, { masked: false }),
+          fieldEl({ label: 'Value', type: 'textarea' }, c.value, (v) => { c.value = v; markDirty('profiles'); }, { masked: c.sensitive }),
         ),
       ),
     );
@@ -229,7 +229,7 @@ function draw() {
     },
   }, state.data.profiles.map((p) => h('option', { value: p.id, selected: p.id === profile.id }, p.name || 'Untitled')));
 
-  const nameInput = h('input', { type: 'text', 'aria-label': 'Profile name', oninput: (e) => {
+  const nameInput = h('input', { type: 'text', maxlength: '60', 'aria-label': 'Profile name', oninput: (e) => {
     profile.name = e.target.value;
     select.selectedOptions[0].textContent = profile.name || 'Untitled';
     markDirty('profiles');

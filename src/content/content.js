@@ -244,12 +244,14 @@
   }
 
   function hasFillableFields() {
-    const nodes = document.querySelectorAll(
+    const nodes = deepQueryAll(
+      document,
       'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=password]):not([type=search]):not([type=image]), textarea, select',
     );
     let visible = 0;
-    for (let i = 0; i < nodes.length && i < 40; i++) {
-      if (nodes[i].offsetParent !== null || nodes[i].type === 'radio') visible++;
+    for (let i = 0; i < nodes.length && i < 60; i++) {
+      if (nodes[i].disabled || nodes[i].readOnly || isHoneypot(nodes[i])) continue;
+      if (isVisible(nodes[i]) || nodes[i].type === 'radio') visible++;
       if (visible >= 2) return true;
     }
     return false;
@@ -259,7 +261,7 @@
     if (ent.kind === 'radio') return ent.els.some((r) => r.checked) ? 'checked' : '';
     if (ent.kind === 'select') return '';
     if (ent.kind === 'file') return ent.el.files && ent.el.files.length ? 'file' : '';
-    return ent.el.value || '';
+    return (ent.el.value || '').trim() ? ent.el.value : '';
   };
 
   // ---------- filling ----------
@@ -315,12 +317,14 @@
 
   function acceptsFile(accept, name, mime) {
     if (!accept) return true;
-    const ext = `.${String(name).split('.').pop().toLowerCase()}`;
+    const base = String(name || '');
+    const dot = base.lastIndexOf('.');
+    const ext = dot >= 0 ? base.slice(dot).toLowerCase() : '';
     return accept
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean)
-      .some((a) => (a.startsWith('.') ? a === ext : a.endsWith('/*') ? String(mime).toLowerCase().startsWith(a.slice(0, -1)) : a === String(mime).toLowerCase()));
+      .some((a) => (a.startsWith('.') ? !!ext && a === ext : a.endsWith('/*') ? String(mime).toLowerCase().startsWith(a.slice(0, -1)) : a === String(mime).toLowerCase()));
   }
 
   async function applyFile(row, ent) {

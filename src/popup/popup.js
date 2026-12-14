@@ -34,7 +34,11 @@ function renderLocked(error = '') {
   const pw = h('input', { type: 'password', 'aria-label': 'Master password', placeholder: 'Master password', autocomplete: 'current-password' });
   const status = h('p', { class: 'status bad', role: 'alert' }, error);
   const go = async () => {
-    if (!pw.value) return;
+    if (!pw.value) {
+      status.textContent = 'Enter your master password.';
+      pw.focus();
+      return;
+    }
     try {
       await call('unlock', { password: pw.value });
       await render();
@@ -58,11 +62,15 @@ async function renderReady(st) {
     {
       class: 'btn pri big',
       onclick: async () => {
+        fill.disabled = true;
+        fillStatus.className = 'status';
+        fillStatus.textContent = '';
         try {
           const r = await call('fillActiveTab');
           if (r.ok === false || r.error) throw new Error(r.error);
           window.close();
         } catch (e) {
+          fill.disabled = false;
           fillStatus.className = 'status bad';
           fillStatus.textContent = e.message;
         }
@@ -91,6 +99,7 @@ async function renderReady(st) {
   let siteCard = null;
   if (host) {
     const { rule } = await call('siteRule', { host });
+    const currentRule = rule || 'ask';
     const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': `Pre-Txt on ${host}` });
     for (const [value, label] of [['ask', 'Ask'], ['auto', 'Auto'], ['never', 'Never']]) {
       seg.append(
@@ -101,7 +110,7 @@ async function renderReady(st) {
             type: 'radio',
             name: 'rule',
             value,
-            checked: rule === value,
+            checked: currentRule === value,
             onchange: async () => {
               await call('setSiteRule', { host, rule: value });
               hint.textContent = hints[value];
@@ -116,7 +125,7 @@ async function renderReady(st) {
       auto: 'Fills clearly recognised fields as the page loads, with Undo.',
       never: 'Pre-Txt stays out of the way on this site.',
     };
-    const hint = h('p', { class: 'hint' }, hints[rule]);
+    const hint = h('p', { class: 'hint' }, hints[currentRule]);
     siteCard = h('div', { class: 'card' }, h('h2', null, `On ${host}`), seg, hint);
   }
 
@@ -133,6 +142,7 @@ async function renderReady(st) {
       h('button', { class: 'btn quiet', onclick: () => chrome.runtime.openOptionsPage() }, 'Open dashboard'),
       h('button', { class: 'btn quiet', onclick: async () => { await call('lock'); await render(); } }, 'Lock now'),
     ),
+    h('p', { class: 'hint' }, 'Shortcut: Alt+Shift+F'),
   );
 }
 

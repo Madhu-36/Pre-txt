@@ -131,8 +131,12 @@ export function formatDateValue(iso, d) {
     const yr = r[2].length === 2 ? Y.slice(2) : Y;
     return { value: `${M || '01'}${r[1]}${D || '01'}${r[1]}${yr}`, guessed: !complete };
   }
-  if ((r = /m{2}\s*([-/.])\s*y{4}/.exec(hint))) return { value: `${M || '01'}${r[1]}${Y}`, guessed: !M };
-  if (/\byyyy\b|\bgraduation year\b|\byear of\b/.test(hint) && !/mm|dd/.test(hint)) return { value: Y, guessed: false };
+  if ((r = /y{4}\s*([-/.])\s*m{2}/.exec(hint))) return { value: `${Y}${r[1]}${M || '01'}`, guessed: !M };
+  if ((r = /m{2}\s*([-/.])\s*(y{4}|y{2})/.exec(hint))) {
+    const yr = r[2].length === 2 ? Y.slice(2) : Y;
+    return { value: `${M || '01'}${r[1]}${yr}`, guessed: !M };
+  }
+  if (d.type === 'number' || (/\byyyy\b|\bgraduation year\b|\byear of\b/.test(hint) && !/mm|dd/.test(hint))) return { value: Y, guessed: false };
 
   // No hint about the format: ISO is the least ambiguous, but it is only a guess.
   return { value: complete ? `${Y}-${M}-${D}` : M ? `${Y}-${M}` : Y, guessed: true };

@@ -186,6 +186,10 @@ test('plan: dates follow the field type and the visible format hint', () => {
   assert.equal(formatDateValue('1990-05-17', { type: 'text', placeholder: 'DD/MM/YYYY' }).value, '17/05/1990');
   assert.equal(formatDateValue('1990-05-17', { type: 'text', placeholder: 'dd-mm-yyyy' }).value, '17-05-1990');
   assert.equal(formatDateValue('1990-05-17', { type: 'text', label: 'Date (YYYY-MM-DD)' }).value, '1990-05-17');
+  assert.equal(formatDateValue('2012-06', { type: 'text', placeholder: 'MM/YYYY' }).value, '06/2012');
+  assert.equal(formatDateValue('2012-06', { type: 'text', placeholder: 'MM/YY' }).value, '06/12');
+  assert.equal(formatDateValue('2012-06', { type: 'text', placeholder: 'YYYY/MM' }).value, '2012/06');
+  assert.equal(formatDateValue('2012-06', { type: 'number', label: 'Graduation' }).value, '2012');
   assert.equal(formatDateValue('2012-06', { type: 'text', label: 'Graduation year (YYYY)' }).value, '2012');
   const guessed = formatDateValue('1990-05-17', { type: 'text', label: 'Date of birth' });
   assert.equal(guessed.guessed, true);

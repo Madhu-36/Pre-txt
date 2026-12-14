@@ -10,7 +10,7 @@ const MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'se
 // Returns "YYYY-MM-DD", or "" when the text is missing or ambiguous (e.g. 03/04/1990).
 export function parseDateLoose(s) {
   const t = String(s || '').trim();
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+  let m = /^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})$/.exec(t);
   if (m) return ymd(m[1], m[2], m[3]);
   m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t);
   if (m) {
@@ -38,6 +38,8 @@ function ymd(y, m, d) {
   const M = Number(m);
   const D = Number(d);
   if (Y < 1900 || Y > 2100 || M < 1 || M > 12 || D < 1 || D > 31) return '';
+  const dt = new Date(Date.UTC(Y, M - 1, D));
+  if (dt.getUTCFullYear() !== Y || dt.getUTCMonth() !== M - 1 || dt.getUTCDate() !== D) return '';
   return `${String(Y).padStart(4, '0')}-${String(M).padStart(2, '0')}-${String(D).padStart(2, '0')}`;
 }
 
@@ -119,8 +121,8 @@ export function parseFreeText(text) {
 
   // 1. "Label: value" lines
   lines.forEach((line, i) => {
-    const m = /^([A-Za-z][A-Za-z .\/_-]{1,30}?)\s*[:=]\s*(.+)$/.exec(line);
-    if (!m) return;
+    const m = /^([A-Za-z][A-Za-z0-9 .\/_-]{1,30}?)\s*[:=]\s*(.+)$/.exec(line);
+    if (!m || /^https?$/i.test(m[1])) return;
     const spec = LABELS[norm(m[1])];
     if (!spec) return;
     const value = m[2].trim();

@@ -73,13 +73,23 @@ test('parser: three-word names, headers skipped, junk ignored', () => {
 
 test('parseDateLoose handles unambiguous formats only', () => {
   assert.equal(parseDateLoose('1990-5-7'), '1990-05-07');
+  assert.equal(parseDateLoose('1990/05/07'), '1990-05-07');
   assert.equal(parseDateLoose('25/12/1990'), '1990-12-25');
   assert.equal(parseDateLoose('12/25/1990'), '1990-12-25');
   assert.equal(parseDateLoose('03/04/1990'), '');
   assert.equal(parseDateLoose('Dec 5, 1990'), '1990-12-05');
   assert.equal(parseDateLoose('5th March 1990'), '1990-03-05');
+  assert.equal(parseDateLoose('1990-02-30'), '');
+  assert.equal(parseDateLoose('1990-04-31'), '');
   assert.equal(parseDateLoose('not a date'), '');
   assert.equal(parseDateLoose('1990-13-40'), '');
+});
+
+test('parser: address lines with digits are parsed from labelled notes', () => {
+  const r = parseFreeText('Address line 1: 12 Analytical Street\nAddress line 2: Apt 4B\nCity: London');
+  assert.equal(r.addresses[0].line1, '12 Analytical Street');
+  assert.equal(r.addresses[0].line2, 'Apt 4B');
+  assert.equal(r.addresses[0].city, 'London');
 });
 
 // ---------- AI ----------

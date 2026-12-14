@@ -260,6 +260,8 @@ test('answers: similar wording is found, different topics are not', () => {
     ['Why do you want to work here?', 'What is your expected salary?', false],
     ['Describe a challenge you overcame', 'Tell us about a difficult problem you solved', true],
     ['How did you hear about us?', 'Why do you want to work here?', false],
+    ['Tell us about a project you built', 'Describe a project you designed', true],
+    ['Describe your leadership experience', 'Tell us how you managed or mentored a team', true],
   ];
   for (const [a, b, same] of pairs) {
     const s = similarity(a, b);
@@ -272,9 +274,13 @@ test('answers: findSimilar ranks approved above draft on equal score; blank answ
     { id: '1', question: 'Why do you want this job?', answer: 'draft text', status: 'draft', updatedAt: 5 },
     { id: '2', question: 'Why do you want this job?', answer: 'approved text', status: 'approved', updatedAt: 1 },
     { id: '3', question: 'Why do you want this job?', answer: '   ', status: 'approved', updatedAt: 9 },
+    null,
+    { id: '4', question: 'Why do you want this job?' },
   ];
   const r = findSimilar(bank, 'Why do you want this job?');
   assert.deepEqual(r.map((x) => x.answer.id), ['2', '1']);
+  assert.deepEqual(findSimilar(bank, '   '), []);
+  assert.deepEqual(findSimilar(null, 'Why?'), []);
 });
 
 test('answers: pickVariant uses the short version for small boxes', () => {

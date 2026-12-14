@@ -6,23 +6,25 @@ import { similarity } from './similarity.js';
 export const MIN_SUGGEST_SCORE = 0.55;
 
 export function findSimilar(answers, question, { min = MIN_SUGGEST_SCORE, limit = 3 } = {}) {
+  if (!Array.isArray(answers) || !String(question || '').trim()) return [];
   return answers
-    .map((a) => ({ answer: a, score: similarity(question, a.question) }))
-    .filter((x) => x.score >= min && x.answer.answer.trim() !== '')
+    .filter((a) => a && typeof a.answer === 'string' && a.answer.trim() !== '')
+    .map((a) => ({ answer: a, score: similarity(question, a.question || '') }))
+    .filter((x) => x.score >= min)
     .sort(
       (a, b) =>
         b.score - a.score ||
         Number(b.answer.status === 'approved') - Number(a.answer.status === 'approved') ||
-        b.answer.updatedAt - a.answer.updatedAt,
+        (b.answer.updatedAt || 0) - (a.answer.updatedAt || 0),
     )
     .slice(0, limit);
 }
 
 // Chooses the long or the short version of an answer for a box with a character limit.
 export function pickVariant(entry, maxLength) {
-  const full = entry.answer || '';
-  const short = entry.shortAnswer || '';
-  if (!maxLength || full.length <= maxLength) return { text: full, variant: 'full', fits: true };
+  const full = entry?.answer || '';
+  const short = entry?.shortAnswer || '';
+  if (!maxLength || maxLength <= 0 || full.length <= maxLength) return { text: full, variant: 'full', fits: true };
   if (short && short.length <= maxLength) return { text: short, variant: 'short', fits: true };
   if (short && short.length < full.length) return { text: short, variant: 'short', fits: false };
   return { text: full, variant: 'full', fits: false };

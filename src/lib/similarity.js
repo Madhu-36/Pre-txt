@@ -37,7 +37,10 @@ const GROUPS = {
   salary: ['salary', 'compensation', 'pay', 'expectation', 'expectations'],
   leave: ['leaving', 'leave', 'left', 'resign'],
   hear: ['hear', 'heard', 'learn', 'discover', 'source'],
-  relocate: ['relocate', 'relocation', 'move'],
+  relocate: ['relocate', 'relocation', 'move', 'moving'],
+  remote: ['remote', 'hybrid', 'onsite', 'telecommute'],
+  leadership: ['lead', 'led', 'leadership', 'manage', 'management', 'mentor'],
+  project: ['project', 'projects', 'built', 'build', 'created', 'designed'],
 };
 
 const SYN = {};

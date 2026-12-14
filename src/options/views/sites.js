@@ -38,7 +38,7 @@ export function renderSites(root) {
     } catch {
       /* invalid */
     }
-    if (!host || !host.includes('.') && host !== 'localhost') {
+    if (!host || (!host.includes('.') && host !== 'localhost')) {
       status.className = 'status bad';
       status.textContent = 'Enter a site address such as example.com.';
       return;
@@ -49,6 +49,9 @@ export function renderSites(root) {
     status.textContent = '';
     drawTable();
   } }, 'Add');
+  hostInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addBtn.click();
+  });
 
   clear(root).append(
     h('h1', { class: 'page-title' }, 'Sites'),

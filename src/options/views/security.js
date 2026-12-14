@@ -3,10 +3,12 @@ import { call } from '../../ui/api.js';
 import { state, markDirty, flush, viewProfile } from '../state.js';
 
 function download(name, text, type = 'application/json') {
-  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = h('a', { href: url, download: name });
   document.body.append(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function renderSecurity(root) {
@@ -18,8 +20,13 @@ export function renderSecurity(root) {
   };
 
   // --- auto-lock ---
+  const lockOpts = [[0, 'Never (until the browser closes)'], [5, '5 minutes'], [15, '15 minutes'], [30, '30 minutes'], [60, '1 hour'], [240, '4 hours']];
+  if (!lockOpts.some(([v]) => v === settings.autoLockMinutes)) {
+    lockOpts.push([settings.autoLockMinutes, `${settings.autoLockMinutes} minutes`]);
+    lockOpts.sort((a, b) => a[0] - b[0]);
+  }
   const lock = h('select', { 'aria-label': 'Lock after', onchange: (e) => { settings.autoLockMinutes = Number(e.target.value); markDirty('settings'); } },
-    [[0, 'Never (until the browser closes)'], [5, '5 minutes'], [15, '15 minutes'], [30, '30 minutes'], [60, '1 hour'], [240, '4 hours']].map(([v, l]) => h('option', { value: String(v), selected: v === settings.autoLockMinutes }, l)));
+    lockOpts.map(([v, l]) => h('option', { value: String(v), selected: v === settings.autoLockMinutes }, l)));
 
   // --- change password ---
   const oldPw = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Current master password' });
@@ -27,6 +34,8 @@ export function renderSecurity(root) {
   const newPw2 = h('input', { type: 'password', autocomplete: 'new-password', 'aria-label': 'Repeat new master password' });
   const pwStatus = msg();
   const changePw = h('button', { class: 'btn', onclick: async () => {
+    if (newPw.value.length < 8) return show(pwStatus, false, 'Use at least 8 characters.');
+    if (!/\S/.test(newPw.value)) return show(pwStatus, false, 'Password cannot be only spaces.');
     if (newPw.value !== newPw2.value) return show(pwStatus, false, 'The new passwords do not match.');
     try {
       await flush();
@@ -58,8 +67,9 @@ export function renderSecurity(root) {
 
   // --- erase ---
   const eraseInput = h('input', { type: 'text', 'aria-label': 'Type DELETE to confirm', placeholder: 'Type DELETE', autocomplete: 'off' });
+  const eraseStatus = msg();
   const eraseBtn = h('button', { class: 'btn danger', onclick: async () => {
-    if (eraseInput.value !== 'DELETE') return;
+    if (eraseInput.value !== 'DELETE') return show(eraseStatus, false, 'Type DELETE in capitals to confirm.');
     await call('erase');
     location.reload();
   } }, 'Erase everything');
@@ -109,7 +119,7 @@ export function renderSecurity(root) {
           ? h('table', { class: 'table' }, h('tbody', null, log.map((l) => h('tr', null, h('td', null, l.host || 'unknown'), h('td', null, `${l.filled} filled${l.auto ? ' (auto)' : ''}`), h('td', { class: 'muted' }, new Date(l.at).toLocaleString())))))
           : h('p', { class: 'empty' }, 'Nothing filled yet.'),
       ),
-      h('section', { class: 'card protected' }, h('h2', null, 'Erase everything'), h('p', { class: 'hint' }, 'Deletes your vault from this browser: details, answers, documents and settings. Backups you downloaded are not affected.'), h('div', { class: 'bar' }, h('label', { class: 'field grow' }, h('span', null, 'Type DELETE to confirm'), eraseInput), eraseBtn)),
+      h('section', { class: 'card protected' }, h('h2', null, 'Erase everything'), h('p', { class: 'hint' }, 'Deletes your vault from this browser: details, answers, documents and settings. Backups you downloaded are not affected.'), h('div', { class: 'bar' }, h('label', { class: 'field grow' }, h('span', null, 'Type DELETE to confirm'), eraseInput), eraseBtn), eraseStatus),
     ),
   );
 }

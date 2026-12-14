@@ -126,6 +126,9 @@ test('pickOption: aliases, numbers, months, states', () => {
   assert.equal(pickOption('NY', [{ value: 'NJ', text: 'New Jersey' }, { value: 'NY', text: 'New York' }]), 1);
   assert.equal(pickOption('new york', [{ value: '1', text: 'New Jersey' }, { value: '2', text: 'New York' }]), 1);
   assert.equal(pickOption('India', [{ value: 'IN', text: 'Indiana' }]), -1); // no sloppy substring match
+  assert.equal(pickOption('Yes', [{ value: '0', text: 'No, I am not authorized' }, { value: '1', text: 'Yes, I am legally authorized' }]), 1);
+  assert.equal(pickOption("Bachelor's", [{ value: 'hs', text: 'High School' }, { value: 'bs', text: "Bachelor's Degree" }]), 1);
+  assert.equal(pickOption('ON', [{ value: 'QC', text: 'Quebec' }, { value: 'ON', text: 'Ontario' }]), 1);
   assert.equal(pickOption('', months), -1);
   assert.equal(pickOption('Yes', [{ value: '', text: 'Select' }]), -1);
 });

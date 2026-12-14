@@ -36,6 +36,24 @@ const ALIAS_GROUPS = [
   ['united arab emirates', 'uae'],
   ['netherlands', 'holland', 'the netherlands'],
   ['czech republic', 'czechia'],
+  ['canada', 'can'],
+  ['australia', 'aus'],
+  ['germany', 'deutschland'],
+  ['new zealand', 'nz'],
+  ['switzerland', 'schweiz', 'suisse'],
+  ['republic of ireland', 'ireland'],
+  ['ontario', 'on'],
+  ['quebec', 'qc'],
+  ['british columbia', 'bc'],
+  ['alberta', 'ab'],
+  ['manitoba', 'mb'],
+  ['saskatchewan', 'sk'],
+  ['nova scotia', 'ns'],
+  ['new brunswick', 'nb'],
+  ['bachelors', 'bachelor', 'bachelor degree', 'bachelors degree', 'undergraduate'],
+  ['masters', 'master', 'master degree', 'masters degree', 'graduate'],
+  ['phd', 'ph d', 'doctorate', 'doctoral'],
+  ['associates', 'associate', 'associate degree', 'associates degree'],
   ['male', 'm', 'man'],
   ['female', 'f', 'woman'],
   ['non binary', 'nonbinary', 'enby'],
@@ -83,6 +101,10 @@ export function pickOption(value, options) {
     for (const x of real) if (re.test(x.t)) return x.i;
   }
   for (const x of real) if (x.t.length >= 4 && v.startsWith(`${x.t} `)) return x.i;
+  if (v === 'yes' || v === 'no') {
+    const re = new RegExp(`^${v}\\b`);
+    for (const x of real) if (re.test(x.t)) return x.i;
+  }
   return -1;
 }
 

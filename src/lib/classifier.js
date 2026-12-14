@@ -53,9 +53,10 @@ const NEVER = [
   /\bpin\b(?! ?code)/,
   /\bsearch\b/,
   /\bcard (holder|number|name)\b/,
-  /\biban\b|\bswift\b|\brouting number\b|\baccount number\b/,
+  /\biban\b|\bswift\b|\brouting number\b|\baccount number\b|\bsort code\b/,
+  /\b(2 ?fa|two factor|mfa|totp|authenticator|security question)\b/,
 ];
-const NEVER_AC = /^(cc-|one-time-code|new-password|current-password|username|transaction-)/;
+const NEVER_AC = /^(cc-|one-time-code|new-password|current-password|username|transaction-|tel-country-code|tel-area-code|tel-extension)/;
 
 const SOCIAL = /linked ?in|git ?hub|twitter|facebook|instagram/;
 const BUSINESS = /company|business|organi[sz]ation|employer|school|college|university|institution/;
@@ -103,7 +104,7 @@ const RULES = [
   {
     key: 'phone',
     re: [/\b(phone|telephone|mobile|cell|cellphone|tel|contact number|whats ?app)\b/, /\bphone ?(no|number)\b/],
-    not: [/emergency|fax/, /country code|dial code|calling code/],
+    not: [/emergency|fax/, /country code|dial code|calling code|area code|extension|\bext\b/],
   },
 
   // address
@@ -228,7 +229,8 @@ export function classify(d, { custom = [] } = {}) {
   const type = (d.type || 'text').toLowerCase();
   const sources = sourcesOf(d);
 
-  if (NEVER_AC.test(String(d.autocomplete || '').toLowerCase().trim())) return { key: SKIP, confidence: 1, via: 'autocomplete' };
+  const acTokens = String(d.autocomplete || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (acTokens.some((t) => NEVER_AC.test(t))) return { key: SKIP, confidence: 1, via: 'autocomplete' };
   for (const [name, text] of sources) {
     if (name !== 'nearby' && text && NEVER.some((re) => re.test(text))) return { key: SKIP, confidence: 1, via: name };
   }

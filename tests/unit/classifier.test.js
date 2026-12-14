@@ -145,9 +145,20 @@ test('classify: never fills passwords, card numbers, OTP, usernames, search', ()
     f({ autocomplete: 'new-password' }),
     f({ label: 'Account number' }),
     f({ label: 'IBAN' }),
+    f({ label: '2FA code' }),
+    f({ label: 'Security question' }),
+    f({ label: 'Sort code' }),
+    f({ autocomplete: 'work tel-extension' }),
+    f({ autocomplete: 'shipping cc-number' }),
   ]) {
     assert.equal(classify(d).key, SKIP, JSON.stringify(d));
   }
+});
+
+test('classify: phone extensions and country codes do not match phone', () => {
+  assert.notEqual(classify(f({ label: 'Phone extension' })).key, 'phone');
+  assert.notEqual(classify(f({ label: 'Dial code' })).key, 'phone');
+  assert.notEqual(classify(f({ label: 'Area code' })).key, 'phone');
 });
 
 test('classify: PIN code is a postal code, but a bare PIN is skipped', () => {

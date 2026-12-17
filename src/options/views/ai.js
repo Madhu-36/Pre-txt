@@ -62,8 +62,11 @@ export function renderAI(root) {
         status.className = 'status';
         status.textContent = 'Testing…';
         try {
-          if (p.custom) await ensureHostPermission(ai.endpoints[id]);
           if (!ai.enabled[id]) throw new Error('Turn this provider on first.');
+          if (p.needsKey && !ai.keys[id]) throw new Error('Paste your API key first.');
+          if (!ai.models[id]) throw new Error('Enter a model name first.');
+          if ((p.local || p.custom) && !buildChatUrl(ai.endpoints[id])) throw new Error('Enter a valid http:// or https:// address.');
+          if (p.custom) await ensureHostPermission(ai.endpoints[id]);
           await flush();
           const { result } = await call('aiTest', { provider: id });
           status.className = `status ${result.ok ? 'ok' : 'bad'}`;

@@ -937,6 +937,7 @@ select.val { font-family: inherit; }
       ),
       h('textarea', {
         'aria-label': `Answer to: ${q.question}`,
+        'data-k': `qta-${q.fieldId}`,
         value: q.text,
         placeholder: 'Write an answer, or draft one with AI',
         oninput: (e) => {
@@ -1041,7 +1042,13 @@ select.val { font-family: inherit; }
     const active = ui.shadow.activeElement;
     const activeKey = active && active.getAttribute ? active.getAttribute('data-k') : null;
     const scroll = old && old.querySelector('.body') ? old.querySelector('.body').scrollTop : 0;
-    const panel = h('div', { class: 'panel', role: 'dialog', 'aria-label': 'Pre-Txt', tabindex: '-1' });
+    const panel = h('div', {
+      class: 'panel',
+      role: 'dialog',
+      'aria-label': 'Pre-Txt',
+      'aria-busy': S.busy || S.view === 'loading' ? 'true' : null,
+      tabindex: '-1',
+    });
     panel.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -1163,6 +1170,7 @@ select.val { font-family: inherit; }
             toggleable.length >= 2
               ? h('button', {
                   class: 'btn',
+                  'data-k': 'toggle-all',
                   onclick: () => {
                     const next = !anyChecked;
                     for (const r of toggleable) r.checked = next;

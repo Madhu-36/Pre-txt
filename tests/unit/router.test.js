@@ -311,3 +311,14 @@ test('router: backup round trip through the router', async () => {
   await b.send({ type: 'erase' });
   assert.equal((await b.send({ type: 'status' })).exists, false);
 });
+
+test('router: setActiveProfile rejects unknown IDs and openOptions whitelists hashes', async () => {
+  const s = setup();
+  await ready(s);
+  const bad = await s.send({ type: 'setActiveProfile', id: 'missing-id' });
+  assert.equal(bad.ok, false);
+  await s.send({ type: 'openOptions', hash: 'ai' }, webPage());
+  await s.send({ type: 'openOptions', hash: '../evil' }, webPage());
+  assert.equal(s.calls.create[0].url, `${EXT}src/options/options.html#ai`);
+  assert.equal(s.calls.create[1].url, `${EXT}src/options/options.html`);
+});

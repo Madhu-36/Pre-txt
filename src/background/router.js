@@ -35,7 +35,7 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
       section: S(d.section, 120),
       maxLength: Number.isInteger(d.maxLength) && d.maxLength > 0 && d.maxLength < 1e6 ? d.maxLength : 0,
       options: Array.isArray(d.options)
-        ? d.options.slice(0, 600).map((o) => ({ value: S(o?.value, 200), text: S(o?.text, 200) }))
+        ? d.options.slice(0, 600).map((o) => ({ value: S(o?.value, 200), text: S(o?.text, 200), disabled: o?.disabled === true }))
         : [],
     };
   }
@@ -145,7 +145,8 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
       ext: true,
       async run({ id }) {
         await vault.update((d) => {
-          if (d.profiles.some((p) => p.id === id)) d.activeProfileId = id;
+          if (!d.profiles.some((p) => p.id === id)) throw new Error('Profile not found.');
+          d.activeProfileId = id;
         });
         return statusFor();
       },
@@ -250,7 +251,8 @@ export function createRouter({ vault, chromeApi, now = () => Date.now() }) {
 
     openOptions: {
       async run({ hash }) {
-        const url = chromeApi.runtime.getURL('src/options/options.html') + (hash ? `#${encodeURIComponent(S(hash, 30))}` : '');
+        const cleanHash = ['welcome', 'profile', 'answers', 'ask', 'import', 'ai', 'sites', 'security', 'about'].includes(hash) ? hash : '';
+        const url = chromeApi.runtime.getURL('src/options/options.html') + (cleanHash ? `#${cleanHash}` : '');
         await chromeApi.tabs.create({ url });
         return {};
       },

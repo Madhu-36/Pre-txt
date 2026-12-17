@@ -167,7 +167,7 @@
       type: kind === 'text' ? (node.type || 'text').toLowerCase() : kind,
       name: clip(node.name, 100),
       idAttr: clip(node.id, 100),
-      placeholder: clip(node.placeholder, 120),
+      placeholder: clip(node.placeholder || node.getAttribute('aria-placeholder'), 120),
       autocomplete: clip(node.getAttribute('autocomplete'), 100),
       ariaLabel: clip(node.getAttribute('aria-label'), 200),
       label: lab || (prox && prox.depth <= 1 ? prox.text : ''),
@@ -199,7 +199,7 @@
         if (!isVisible(node)) continue;
         const id = nextId();
         const d = baseDescriptor(node, id, 'select');
-        d.options = Array.from(node.options).slice(0, 600).map((o) => ({ value: o.value, text: clip(o.text, 120) }));
+        d.options = Array.from(node.options).slice(0, 600).map((o) => ({ value: o.value, text: clip(o.text, 120), disabled: o.disabled }));
         registry.set(id, { kind: 'select', el: node });
         out.push(d);
       } else {

@@ -209,6 +209,12 @@ test('plan: date-of-birth split into day / month / year selects', () => {
   assert.equal(rowFor(plan, day.id).display, '17');
   assert.equal(rowFor(plan, month.id).display, 'May');
   assert.equal(rowFor(plan, year.id).display, '1990');
+
+  const partial = normalizeProfile({ fields: { dateOfBirth: '1990-05' } });
+  const p2 = buildPlan({ profile: partial, descriptors: [day, month, year] });
+  assert.equal(rowFor(p2, month.id).display, 'May');
+  assert.equal(rowFor(p2, year.id).display, '1990');
+  assert.equal(p2.missing[0].fieldId, day.id);
 });
 
 test('plan: maxlength - phones fall back to digits, other values are blocked', () => {

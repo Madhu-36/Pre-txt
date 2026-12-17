@@ -149,9 +149,9 @@ export function formatDateValue(iso, d) {
 }
 
 function dobPart(iso, part) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(String(iso || '').trim());
   if (!m) return '';
-  return part === 'year' ? m[1] : part === 'month' ? m[2] : m[3];
+  return part === 'year' ? m[1] : part === 'month' ? m[2] || '' : m[3] || '';
 }
 
 // ---------- resolving saved values ----------

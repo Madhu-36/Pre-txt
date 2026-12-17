@@ -57,10 +57,11 @@ const ALIAS_GROUPS = [
   ['male', 'm', 'man'],
   ['female', 'f', 'woman'],
   ['non binary', 'nonbinary', 'enby'],
-  ['prefer not to say', 'prefer not to answer', 'decline to state', 'decline to self identify', 'undisclosed'],
+  ['prefer not to say', 'prefer not to answer', 'prefer not to disclose', 'decline to state', 'decline to self identify', 'decline to identify', 'rather not say', 'undisclosed'],
   ['yes', 'y', 'true'],
   ['no', 'n', 'false'],
   ['mr', 'mister'],
+  ['mrs', 'missus'],
   ['dr', 'doctor'],
   ['prof', 'professor'],
   ...MONTHS.map((m, i) => [m, m.slice(0, 3), String(i + 1), String(i + 1).padStart(2, '0')]),
@@ -75,7 +76,7 @@ function aliasesOf(v) {
 
 function isPlaceholder(o) {
   const t = norm(o.text);
-  return o.value === '' || t === '' || /^(select|choose|pick|please select|please choose)\b/.test(t);
+  return o.disabled === true || o.value === '' || t === '' || /^(select|choose|pick|please select|please choose)\b/.test(t);
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -98,6 +99,11 @@ export function pickOption(value, options) {
   }
   if (v.length >= 4) {
     const re = new RegExp(`\\b${escapeRe(v)}\\b`);
+    for (const x of real) if (re.test(x.t)) return x.i;
+  }
+  for (const w of want) {
+    if (w === v || w.length < 5) continue;
+    const re = new RegExp(`\\b${escapeRe(w)}\\b`);
     for (const x of real) if (re.test(x.t)) return x.i;
   }
   for (const x of real) if (x.t.length >= 4 && v.startsWith(`${x.t} `)) return x.i;

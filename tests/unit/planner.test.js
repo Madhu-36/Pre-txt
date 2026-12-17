@@ -303,12 +303,15 @@ test('answers: pickVariant uses the short version for small boxes', () => {
 
 test('answers: upsert merges same question and keeps history', () => {
   const draft = { answers: [] };
-  const a = upsertAnswer(draft, { question: 'Why us?', answer: 'v1', source: 'ai' });
+  const a = upsertAnswer(draft, { question: 'Why us?', answer: 'v1', source: 'ai', tags: ['Work', ' work ', ''] });
   assert.equal(a.status, 'draft');
+  assert.deepEqual(a.tags, ['Work']);
   const b = upsertAnswer(draft, { question: '  why us? ', answer: 'v2', status: 'approved' });
   assert.equal(draft.answers.length, 1);
   assert.equal(b.status, 'approved');
   assert.equal(b.history.length, 1);
   assert.equal(b.history[0].answer, 'v1');
+  upsertAnswer(draft, { question: 'why us?', answer: 'v2' });
+  assert.equal(b.history.length, 1);
   assert.throws(() => upsertAnswer(draft, { question: ' ', answer: 'x' }));
 });

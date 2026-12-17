@@ -1,6 +1,7 @@
 // Answer Bank helpers. All pure functions over plain data.
 
 import { uid, norm } from './util.js';
+import { cleanTags } from './schema.js';
 import { similarity } from './similarity.js';
 
 export const MIN_SUGGEST_SCORE = 0.55;
@@ -43,7 +44,7 @@ export function upsertAnswer(draft, input) {
     draft.answers.find((x) => norm(x.question) === norm(q));
 
   if (entry) {
-    if (entry.answer && entry.answer !== a) {
+    if (entry.answer && entry.answer !== a && entry.history?.at(-1)?.answer !== entry.answer) {
       entry.history = [...(entry.history || []), { answer: entry.answer, at: entry.updatedAt }].slice(-10);
     }
     entry.question = q;
@@ -51,8 +52,8 @@ export function upsertAnswer(draft, input) {
     if (input.shortAnswer !== undefined) entry.shortAnswer = String(input.shortAnswer);
     if (input.status) entry.status = input.status;
     if (input.source) entry.source = input.source;
-    if (input.tags) entry.tags = input.tags;
-    if (input.host) entry.host = input.host;
+    if (input.tags) entry.tags = cleanTags(input.tags);
+    if (input.host) entry.host = String(input.host).trim();
     entry.updatedAt = now;
     return entry;
   }
@@ -62,10 +63,10 @@ export function upsertAnswer(draft, input) {
     question: q,
     answer: a,
     shortAnswer: String(input.shortAnswer || ''),
-    tags: input.tags || [],
+    tags: cleanTags(input.tags),
     source: input.source === 'ai' ? 'ai' : 'manual',
     status: input.status === 'approved' ? 'approved' : 'draft',
-    host: String(input.host || ''),
+    host: String(input.host || '').trim(),
     createdAt: now,
     updatedAt: now,
     history: [],

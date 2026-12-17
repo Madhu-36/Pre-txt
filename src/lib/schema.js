@@ -260,7 +260,11 @@ export function normalizeProfile(raw) {
       .map((c) => ({
         id: idOr(c?.id, 'cu'),
         name: str(c?.name, 100).trim(),
-        aliases: str(c?.aliases, 300),
+        aliases: str(c?.aliases, 300)
+          .split(',')
+          .map((a) => a.trim())
+          .filter(Boolean)
+          .join(', '),
         value: str(c?.value, 4000),
         sensitive: c?.sensitive === true,
       }))
@@ -289,6 +293,25 @@ export function normalizeProfile(raw) {
   return p;
 }
 
+export function cleanTags(raw) {
+  const out = [];
+  const seen = new Set();
+  for (const t of Array.isArray(raw) ? raw : []) {
+    const clean = str(t, 40).trim();
+    const k = clean.toLowerCase();
+    if (!clean || seen.has(k)) continue;
+    seen.add(k);
+    out.push(clean);
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+
+const posTime = (v, fallback) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+
 export function normalizeAnswer(raw) {
   const question = str(raw?.question, 1000).trim();
   if (!question) return null;
@@ -298,15 +321,15 @@ export function normalizeAnswer(raw) {
     question,
     answer: str(raw?.answer, 10000),
     shortAnswer: str(raw?.shortAnswer, 2000),
-    tags: (Array.isArray(raw?.tags) ? raw.tags : []).map((t) => str(t, 40).trim()).filter(Boolean).slice(0, 10),
+    tags: cleanTags(raw?.tags),
     source: raw?.source === 'ai' ? 'ai' : 'manual',
     status: raw?.status === 'approved' ? 'approved' : 'draft',
     host: str(raw?.host, 200),
-    createdAt: Number(raw?.createdAt) || now,
-    updatedAt: Number(raw?.updatedAt) || now,
+    createdAt: posTime(raw?.createdAt, now),
+    updatedAt: posTime(raw?.updatedAt, now),
     history: (Array.isArray(raw?.history) ? raw.history : [])
       .slice(-10)
-      .map((h) => ({ answer: str(h?.answer, 10000), at: Number(h?.at) || now })),
+      .map((h) => ({ answer: str(h?.answer, 10000), at: posTime(h?.at, now) })),
   };
 }
 

@@ -24,7 +24,12 @@ export function bytesToB64(bytes) {
 }
 
 export function b64ToBytes(b64) {
-  const s = atob(b64);
+  const clean = String(b64 || '')
+    .replace(/\s+/g, '')
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+  const padded = clean.length % 4 ? clean + '='.repeat(4 - (clean.length % 4)) : clean;
+  const s = atob(padded);
   const out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
   return out;

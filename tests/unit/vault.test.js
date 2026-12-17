@@ -51,6 +51,13 @@ test('crypto: large payloads survive base64 chunking', async () => {
   assert.equal(data.big.length, big.length);
 });
 
+test('crypto: b64ToBytes accepts URL-safe and whitespace-wrapped base64', () => {
+  const bytes = new Uint8Array([251, 255, 191, 0, 1, 2]);
+  const std = C.bytesToB64(bytes);
+  const urlSafe = std.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  assert.deepEqual(C.b64ToBytes(` ${urlSafe.slice(0, 4)}\n${urlSafe.slice(4)} `), bytes);
+});
+
 test('vault: create, lock, unlock; stored data is not plaintext', async () => {
   const { vault, local } = newVault();
   assert.equal(await vault.exists(), false);

@@ -56,7 +56,7 @@ const NEVER = [
   /\biban\b|\bswift\b|\brouting number\b|\baccount number\b|\bsort code\b/,
   /\b(2 ?fa|two factor|mfa|totp|authenticator|security question)\b/,
 ];
-const NEVER_AC = /^(cc-|one-time-code|new-password|current-password|username|transaction-|tel-country-code|tel-area-code|tel-extension)/;
+const NEVER_AC = /^(cc-|one-time-code|new-password|current-password|username|transaction-|tel-country-code|tel-area-code|tel-extension|honorific-suffix)/;
 
 const SOCIAL = /linked ?in|git ?hub|twitter|facebook|instagram/;
 const BUSINESS = /company|business|organi[sz]ation|employer|school|college|university|institution/;
@@ -114,10 +114,10 @@ const RULES = [
     re: [/address ?(line)? ?(1|one)\b/, /\bstreet( address| name)?\b/, /\bstreet ?1\b/, /\baddr ?1\b/],
     not: [/e ?mail/, /city|state|zip|postal/],
   },
-  { key: 'address.city', re: [/\b(city|town|municipality|suburb|locality)\b/], not: [/birth|\bof birth/] },
+  { key: 'address.city', re: [/\b(city|town|municipality|suburb|locality)\b/], not: [/birth|\bof birth/, /\b(job|work|office|employment) city\b/] },
   { key: 'address.state', re: [/\b(state|province|prefecture|region|county)\b/], not: [/country|birth/] },
   { key: 'address.postalCode', re: [/\b(zip|zipcode|postal|postcode|post code|eircode)\b/, /\bpin ?code\b/] },
-  { key: 'address.country', re: [/\bcountry\b/], not: [/code|citizen|birth|origin/] },
+  { key: 'address.country', re: [/\bcountry\b/], not: [/code|citizen|birth|origin|nationality/] },
   {
     key: 'address.any',
     re: [/\baddress\b/],
@@ -150,10 +150,10 @@ const RULES = [
     re: [/\b(company|employer|organi[sz]ation|current employer|most recent employer|business name|workplace)\b/],
     not: [/website|url|address|phone|e ?mail|size|type|industry|school/],
   },
-  { key: 'exp.location', re: [/\b(job|work|office) location\b/] },
+  { key: 'exp.location', re: [/\b(job|work|office|employment) (location|city)\b/] },
   { key: 'exp.description', re: [/\b(job )?(responsibilit|duties|job description|what did you do|roles? and responsibilit)/] },
-  { key: 'date.start', re: [/^(start|from|begin|beginning)( date| month| year)?$/, /\b(start|begin) (date|month|year)\b/, /\bstart ?date\b/] },
-  { key: 'date.end', re: [/^(end|to|until)( date| month| year)?$/, /\b(end|finish) (date|month|year)\b/, /\bend ?date\b/] },
+  { key: 'date.start', re: [/^(start|from|begin|beginning)( date| month| year)?$/, /\b(start|begin) (date|month|year)\b/, /\bstart ?date\b/, /\b(date started|commencement date)\b/] },
+  { key: 'date.end', re: [/^(end|to|until)( date| month| year)?$/, /\b(end|finish) (date|month|year)\b/, /\bend ?date\b/, /\b(date ended|completion date)\b/] },
 
   // about you
   {

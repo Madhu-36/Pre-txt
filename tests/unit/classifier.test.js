@@ -94,6 +94,8 @@ const CASES = [
   [f({ label: 'Pronouns' }), 'pronouns'],
   [f({ label: 'Nationality' }), 'nationality'],
   [f({ label: 'Country of citizenship' }), 'nationality'],
+  [f({ label: 'Country of nationality' }), 'nationality'],
+  [f({ label: 'Work city' }), 'exp.location'],
   [{ kind: 'textarea', label: 'Professional summary' }, 'summary'],
   [f({ label: 'Skills' }), 'skills'],
   [f({ label: 'Languages spoken' }), 'languages'],
@@ -153,6 +155,7 @@ test('classify: never fills passwords, card numbers, OTP, usernames, search', ()
     f({ label: 'Sort code' }),
     f({ autocomplete: 'work tel-extension' }),
     f({ autocomplete: 'shipping cc-number' }),
+    f({ autocomplete: 'honorific-suffix' }),
   ]) {
     assert.equal(classify(d).key, SKIP, JSON.stringify(d));
   }
@@ -196,6 +199,8 @@ test('classify: title select with Mr/Ms options is a name prefix', () => {
 test('classify: generic start/end dates take their meaning from the section', () => {
   assert.equal(classify(f({ label: 'Start date', section: 'Education' })).key, 'edu.startDate');
   assert.equal(classify(f({ label: 'End date', section: 'Work experience' })).key, 'exp.endDate');
+  assert.equal(classify(f({ label: 'Date started', section: 'Work experience' })).key, 'exp.startDate');
+  assert.equal(classify(f({ label: 'Completion date', section: 'Education' })).key, 'edu.endDate');
   const unclear = classify(f({ label: 'Start date' }));
   assert.ok(unclear.confidence <= 0.5, 'unclear section stays low confidence');
 });

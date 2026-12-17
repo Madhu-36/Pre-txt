@@ -174,6 +174,11 @@ test('ai: Gemini request is shaped correctly and the reply is read', async () =>
   assert.equal(seen.body.contents[0].parts[0].text, 'USR');
   assert.ok(seen.body.generationConfig.maxOutputTokens >= 1024, 'room for thinking tokens');
   assert.ok(!seen.url.includes('KEY'), 'key must not be in the URL');
+
+  await assert.rejects(
+    () => complete(s, { system: 'S', user: 'U' }, { fetchImpl: async () => okJson({ promptFeedback: { blockReason: 'SAFETY' } }) }),
+    /blocked this request \(SAFETY\)/,
+  );
 });
 
 test('ai: OpenAI-style providers (Groq, OpenRouter, Ollama) get Bearer auth and chat messages', async () => {
@@ -342,7 +347,7 @@ test('ai: JSON import reads fenced or chatty replies and sanitises them', async 
 });
 
 test('ai: output cleaning helpers', () => {
-  assert.equal(cleanAnswer('<think>internal {draft}</think>\n"Quoted answer."'), 'Quoted answer.');
+  assert.equal(cleanAnswer('<think>internal {draft}</think>\nAnswer: "Quoted answer."'), 'Quoted answer.');
   assert.equal(cleanAnswer('```\ncode\n```'), 'code');
   assert.equal(cleanAnswer('- one\n- two'), 'one\ntwo');
   assert.deepEqual(extractJson('<think>{"bad":1}</think>{"fields":{"firstName":"Ada"}}'), { fields: { firstName: 'Ada' } });

@@ -93,6 +93,10 @@ async function callOne(id, settings, { system, user, temperature, maxTokens }, f
   let text = '';
   if (p.kind === 'gemini') {
     text = (json?.candidates?.[0]?.content?.parts || []).map((x) => x?.text || '').join('');
+    if (!text.trim()) {
+      const reason = json?.promptFeedback?.blockReason || (json?.candidates?.[0]?.finishReason === 'SAFETY' ? 'SAFETY' : '');
+      if (reason) throw new AIError(`the model blocked this request (${reason})`, { provider: id });
+    }
   } else {
     const c = json?.choices?.[0]?.message?.content;
     text = typeof c === 'string' ? c : Array.isArray(c) ? c.map((x) => x?.text || '').join('') : '';
@@ -213,8 +217,9 @@ export const FREE_SYSTEM = `You help the user write text for forms and applicati
 // ---------- cleaning model output ----------
 
 export function cleanAnswer(text) {
-  let t = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  let t = String(text || '').replace(/\r\n/g, '\n').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   t = t.replace(/^```[a-z]*\n?|\n?```$/gi, '').trim();
+  t = t.replace(/^(?:Answer|Draft)\s*:\s*/i, '');
   t = t.replace(/\*\*(.*?)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/^\s*[-*•]\s+/gm, '');
   if (/^["“].*["”]$/s.test(t)) t = t.slice(1, -1).trim();
   return t.trim();
@@ -222,7 +227,7 @@ export function cleanAnswer(text) {
 
 // Cuts at the last full sentence that fits; falls back to the last word.
 export function fitToLength(text, max) {
-  if (!max || text.length <= max) return { text, trimmed: false };
+  if (!max || max <= 0 || text.length <= max) return { text, trimmed: false };
   const cut = text.slice(0, max);
   const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), /[.!?]$/.test(cut) ? cut.length - 1 : -1);
   if (sentence > max * 0.3) return { text: cut.slice(0, sentence + 1).trim(), trimmed: true };

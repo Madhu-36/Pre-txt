@@ -79,6 +79,7 @@ async function renderReady(st) {
     'Fill this page',
   );
 
+  const activeProfile = st.profiles.find((p) => p.id === st.activeProfileId) || st.profiles[0];
   const profileCard =
     st.profiles.length > 1
       ? h(
@@ -88,7 +89,14 @@ async function renderReady(st) {
             'select',
             {
               onchange: async (e) => {
-                await call('setActiveProfile', { id: e.target.value });
+                try {
+                  await call('setActiveProfile', { id: e.target.value });
+                  fillStatus.className = 'status';
+                  fillStatus.textContent = '';
+                } catch (err) {
+                  fillStatus.className = 'status bad';
+                  fillStatus.textContent = err.message;
+                }
               },
             },
             st.profiles.map((p) => h('option', { value: p.id, selected: p.id === st.activeProfileId }, p.name)),
@@ -112,8 +120,15 @@ async function renderReady(st) {
             value,
             checked: currentRule === value,
             onchange: async () => {
-              await call('setSiteRule', { host, rule: value });
-              hint.textContent = hints[value];
+              try {
+                await call('setSiteRule', { host, rule: value });
+                hint.textContent = hints[value];
+                fillStatus.className = 'status';
+                fillStatus.textContent = '';
+              } catch (err) {
+                fillStatus.className = 'status bad';
+                fillStatus.textContent = err.message;
+              }
             },
           }),
           label,
@@ -142,7 +157,7 @@ async function renderReady(st) {
       h('button', { class: 'btn quiet', onclick: () => chrome.runtime.openOptionsPage() }, 'Open dashboard'),
       h('button', { class: 'btn quiet', onclick: async () => { await call('lock'); await render(); } }, 'Lock now'),
     ),
-    h('p', { class: 'hint' }, 'Shortcut: Alt+Shift+F'),
+    h('p', { class: 'hint' }, st.profiles.length === 1 && activeProfile?.name ? `Profile: ${activeProfile.name} · Shortcut: Alt+Shift+F` : 'Shortcut: Alt+Shift+F'),
   );
 }
 

@@ -46,7 +46,7 @@ function ymd(y, m, d) {
 // label (normalised) -> [target, key]
 const LABELS = {
   'first name': ['field', 'firstName'], firstname: ['field', 'firstName'], 'given name': ['field', 'firstName'],
-  'middle name': ['field', 'middleName'],
+  'middle name': ['field', 'middleName'], 'middle initial': ['field', 'middleName'],
   'last name': ['field', 'lastName'], lastname: ['field', 'lastName'], surname: ['field', 'lastName'], 'family name': ['field', 'lastName'],
   name: ['name', ''], 'full name': ['name', ''],
   'preferred name': ['field', 'preferredName'], nickname: ['field', 'preferredName'],
@@ -56,14 +56,17 @@ const LABELS = {
   nationality: ['field', 'nationality'], citizenship: ['field', 'nationality'],
   email: ['email', ''], 'e mail': ['email', ''], mail: ['email', ''],
   phone: ['phone', ''], mobile: ['phone', ''], 'mobile number': ['phone', ''], cell: ['phone', ''], tel: ['phone', ''], telephone: ['phone', ''], 'phone number': ['phone', ''], 'phone no': ['phone', ''],
-  address: ['addr', 'line1'], street: ['addr', 'line1'], 'street address': ['addr', 'line1'], 'address line 1': ['addr', 'line1'],
+  address: ['addr', 'line1'], street: ['addr', 'line1'], 'street address': ['addr', 'line1'], 'mailing address': ['addr', 'line1'], 'home address': ['addr', 'line1'], 'address line 1': ['addr', 'line1'],
   'address line 2': ['addr', 'line2'], apt: ['addr', 'line2'], apartment: ['addr', 'line2'], suite: ['addr', 'line2'],
   city: ['addr', 'city'], town: ['addr', 'city'],
   state: ['addr', 'state'], province: ['addr', 'state'], region: ['addr', 'state'],
   zip: ['addr', 'postalCode'], 'zip code': ['addr', 'postalCode'], zipcode: ['addr', 'postalCode'], 'postal code': ['addr', 'postalCode'], postal: ['addr', 'postalCode'], postcode: ['addr', 'postalCode'], 'pin code': ['addr', 'postalCode'],
   country: ['addr', 'country'],
-  linkedin: ['link', 'linkedin'], github: ['link', 'github'], twitter: ['link', 'twitter'], x: ['link', 'twitter'],
-  website: ['link', 'website'], site: ['link', 'website'], portfolio: ['link', 'portfolio'], blog: ['link', 'website'], url: ['link', 'website'],
+  linkedin: ['link', 'linkedin'], 'linked in': ['link', 'linkedin'], 'linkedin url': ['link', 'linkedin'], 'linked in url': ['link', 'linkedin'],
+  github: ['link', 'github'], 'git hub': ['link', 'github'], 'github url': ['link', 'github'], 'git hub url': ['link', 'github'],
+  twitter: ['link', 'twitter'], x: ['link', 'twitter'],
+  website: ['link', 'website'], 'website url': ['link', 'website'], site: ['link', 'website'],
+  portfolio: ['link', 'portfolio'], 'portfolio url': ['link', 'portfolio'], blog: ['link', 'website'], url: ['link', 'website'],
   skills: ['field', 'skills'], languages: ['field', 'languages'],
   summary: ['field', 'summary'], about: ['field', 'summary'], bio: ['field', 'summary'], profile: ['field', 'summary'],
   'work authorization': ['field', 'workAuthorization'], 'visa sponsorship': ['field', 'requiresSponsorship'], sponsorship: ['field', 'requiresSponsorship'],
@@ -102,6 +105,18 @@ function cleanUrl(u) {
   return url;
 }
 
+function normalizeLinkToken(kind, token) {
+  const t = String(token || '').replace(/[.,;:)\]>]+$/, '').trim();
+  if (!t) return '';
+  if (/^https?:\/\//i.test(t) || /^www\./i.test(t) || /\.[a-z]{2,}(?:\/|$)/i.test(t)) return cleanUrl(t);
+  const handle = t.replace(/^@+/, '').replace(/^\/+/, '');
+  if (!handle) return '';
+  if (kind === 'github') return `https://github.com/${handle}`;
+  if (kind === 'twitter') return `https://x.com/${handle}`;
+  if (kind === 'linkedin') return `https://linkedin.com/${/^in\//i.test(handle) ? handle : `in/${handle}`}`;
+  return cleanUrl(t);
+}
+
 function setName(out, full) {
   const words = String(full).trim().split(/\s+/).filter(Boolean);
   if (words.length < 1 || words.length > 5) return;
@@ -124,7 +139,7 @@ export function parseFreeText(text) {
 
   // 1. "Label: value" lines
   lines.forEach((line, i) => {
-    const m = /^([A-Za-z][A-Za-z0-9 .\/_-]{1,30}?)\s*[:=]\s*(.+)$/.exec(line);
+    const m = /^([A-Za-z][A-Za-z0-9 .\/_-]{0,30}?)\s*[:=]\s*(.+)$/.exec(line);
     if (!m || /^https?$/i.test(m[1])) return;
     const spec = LABELS[norm(m[1])];
     if (!spec) return;
@@ -147,7 +162,8 @@ export function parseFreeText(text) {
     } else if (target === 'addr') addr[key] ||= value;
     else if (target === 'link') {
       const token = value.split(/\s+/)[0];
-      if (token) out.links.push({ kind: key, url: cleanUrl(token) });
+      const url = normalizeLinkToken(key, token);
+      if (url) out.links.push({ kind: key, url });
     }
     else if (target === 'exp') exp[key] ||= value;
     else if (target === 'edu') edu[key] ||= value;

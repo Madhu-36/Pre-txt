@@ -112,6 +112,18 @@ Portfolio: dribbble.com/ada`);
   assert.deepEqual([r.links[0].kind, r.links[0].url], ['portfolio', 'https://dribbble.com/ada']);
 });
 
+test('parser: normalizes @handles and relative handles on labelled social links', () => {
+  const r = parseFreeText('GitHub: @ada\nX: @adalovelace\nLinkedIn: in/ada-lovelace');
+  assert.deepEqual(
+    r.links.map((l) => [l.kind, l.url]),
+    [
+      ['github', 'https://github.com/ada'],
+      ['twitter', 'https://x.com/adalovelace'],
+      ['linkedin', 'https://linkedin.com/in/ada-lovelace'],
+    ],
+  );
+});
+
 // ---------- AI ----------
 
 const settings = (over = {}) => {

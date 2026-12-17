@@ -13,7 +13,7 @@ const { openPanelInTab, fillActiveTab, revokeGrant } = router;
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!router.has(msg)) return false; // not ours (e.g. messages we send to content scripts)
-  router.handle(msg, sender).then(sendResponse);
+  router.handle(msg, sender).then(sendResponse, () => sendResponse({ ok: false, error: 'Unexpected error.' }));
   return true;
 });
 
@@ -26,9 +26,11 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 });
 
 function setupMenus() {
+  const ignoreErr = () => void chrome.runtime.lastError;
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'pretxt-fill-page', title: 'Fill this page with Pre-Txt', contexts: ['page', 'frame'] });
-    chrome.contextMenus.create({ id: 'pretxt-fill-field', title: 'Fill this field with Pre-Txt', contexts: ['editable'] });
+    ignoreErr();
+    chrome.contextMenus.create({ id: 'pretxt-fill-page', title: 'Fill this page with Pre-Txt', contexts: ['page', 'frame'] }, ignoreErr);
+    chrome.contextMenus.create({ id: 'pretxt-fill-field', title: 'Fill this field with Pre-Txt', contexts: ['editable'] }, ignoreErr);
   });
 }
 
@@ -55,7 +57,12 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('src/options/options.html#welcome') });
 });
 
+chrome.runtime.onStartup.addListener(() => {
+  setupMenus();
+  vault.checkAutoLock().catch(() => {});
+});
+
 chrome.alarms.create('pretxt-autolock', { periodInMinutes: 1 });
 chrome.alarms.onAlarm.addListener((a) => {
-  if (a.name === 'pretxt-autolock') vault.checkAutoLock();
+  if (a.name === 'pretxt-autolock') vault.checkAutoLock().catch(() => {});
 });

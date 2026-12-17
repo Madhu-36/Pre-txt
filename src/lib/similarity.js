@@ -28,8 +28,8 @@ export function stem(w) {
 const GROUPS = {
   interest: ['want', 'wish', 'interested', 'interest', 'motivation', 'motivated', 'motivate', 'attracted', 'attract', 'apply', 'applying', 'reason', 'excited'],
   role: ['role', 'position', 'job', 'company', 'organization', 'organisation', 'team', 'work', 'join', 'joining', 'opportunity', 'employer', 'here'],
-  strength: ['strength', 'strengths', 'skill', 'skills', 'strong', 'talent', 'good'],
-  weakness: ['weakness', 'weaknesses', 'improve', 'improvement'],
+  strength: ['strength', 'strengths', 'skill', 'skills', 'strong', 'strongest', 'talent', 'good', 'expertise'],
+  weakness: ['weakness', 'weaknesses', 'weakest', 'improve', 'improvement', 'struggle'],
   intro: ['yourself', 'introduce', 'introduction', 'intro', 'bio', 'background', 'summary'],
   challenge: ['challenge', 'challenging', 'difficult', 'obstacle', 'problem', 'conflict', 'hardest', 'adversity'],
   achievement: ['achievement', 'accomplishment', 'proud', 'proudest', 'success', 'achieved', 'accomplished'],
@@ -41,6 +41,8 @@ const GROUPS = {
   remote: ['remote', 'hybrid', 'onsite', 'telecommute'],
   leadership: ['lead', 'led', 'leadership', 'manage', 'management', 'mentor'],
   project: ['project', 'projects', 'built', 'build', 'created', 'designed'],
+  diversity: ['diversity', 'diverse', 'inclusion', 'inclusive', 'equity', 'belonging'],
+  availability: ['available', 'availability', 'start', 'notice', 'earliest'],
 };
 
 const SYN = {};

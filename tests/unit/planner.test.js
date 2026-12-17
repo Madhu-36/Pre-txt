@@ -269,6 +269,8 @@ test('answers: similar wording is found, different topics are not', () => {
     ['How did you hear about us?', 'Why do you want to work here?', false],
     ['Tell us about a project you built', 'Describe a project you designed', true],
     ['Describe your leadership experience', 'Tell us how you managed or mentored a team', true],
+    ['How do you support diversity and inclusion?', 'How do you foster an inclusive and diverse team?', true],
+    ['When is your earliest availability to start?', 'What is your notice period to start?', true],
   ];
   for (const [a, b, same] of pairs) {
     const s = similarity(a, b);

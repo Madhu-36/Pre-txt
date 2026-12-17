@@ -172,20 +172,21 @@ export function parseFreeText(text) {
   // 2. emails anywhere in the text
   for (const e of raw.match(EMAIL_RE) || []) out.emails.push({ value: e });
 
-  // 3. phone numbers anywhere (9 to 15 digits, not a year range or a date)
-  for (const p of raw.match(/\+?\d[\d\s().-]{7,}\d/g) || []) {
+  // 3. links (extracted before phones so numeric URL slugs are not read as phone numbers)
+  const urlRe = /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:linkedin\.com|github\.com|twitter\.com|x\.com|behance\.net|dribbble\.com)\/[^\s<>"']+/gi;
+  const withoutUrls = raw.replace(urlRe, (u) => {
+    const url = cleanUrl(u);
+    out.links.push({ kind: linkKind(url), url });
+    return ' ';
+  });
+
+  // 4. phone numbers anywhere (9 to 15 digits, not a year range or a date)
+  for (const p of withoutUrls.match(/\+?\d[\d\s().-]{7,}\d/g) || []) {
     const t = p.trim();
     const d = t.replace(/\D/g, '');
     if (d.length < 9 || d.length > 15) continue;
     if (/^\d{4}\s*[-–—]\s*\d{4}$/.test(t) || /^\d{4}-\d{2}-\d{2}$/.test(t)) continue;
     out.phones.push({ value: t });
-  }
-
-  // 4. links
-  const urlRe = /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:linkedin\.com|github\.com|twitter\.com|x\.com|behance\.net|dribbble\.com)\/[^\s<>"']+/gi;
-  for (const u of raw.match(urlRe) || []) {
-    const url = cleanUrl(u);
-    out.links.push({ kind: linkKind(url), url });
   }
 
   // 5. a name on the first usable line

@@ -35,9 +35,10 @@ Springfield, IL 62704`;
 });
 
 test('parser: a year range is not a phone number, and a date is not either', () => {
-  const r = parseFreeText('Jane Doe\nExperience 2019-2022, started 2020-01-15\nCall 555 010 9999 1234 maybe');
+  const r = parseFreeText('Jane Doe\nExperience 2019-2022, started 2020-01-15\nhttps://linkedin.com/in/jane-doe-1234567890\nCall 555 010 9999 1234 maybe');
   assert.equal(r.phones.length, 0 + r.phones.length); // no crash
-  assert.ok(!r.phones.some((p) => /2019/.test(p.value) || /2020-01-15/.test(p.value)));
+  assert.ok(!r.phones.some((p) => /2019/.test(p.value) || /2020-01-15/.test(p.value) || /1234567890/.test(p.value)));
+  assert.equal(r.links[0].url, 'https://linkedin.com/in/jane-doe-1234567890');
 });
 
 test('parser: labelled lines map to fields', () => {

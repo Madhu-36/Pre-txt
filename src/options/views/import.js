@@ -27,6 +27,17 @@ export function renderImport(root) {
   const result = h('div', { class: 'stack', style: 'margin-top:0' });
   const local = h('button', { class: 'btn' }, 'Read it here (offline)');
   const ai = h('button', { class: 'btn pri' }, 'Read with AI');
+  const clearBtn = h('button', {
+    class: 'btn quiet',
+    onclick: () => {
+      text.value = '';
+      imported = null;
+      clear(result);
+      status.className = 'status';
+      status.textContent = '';
+      text.focus();
+    },
+  }, 'Clear');
   const hasAI = configuredProvidersCount() > 0;
 
   const show = (imp, via) => {
@@ -108,8 +119,9 @@ export function renderImport(root) {
       h(
         'div',
         { class: 'card' },
+        h('p', { class: 'meta' }, `Target profile: ${profile.name}`),
         text,
-        h('div', { class: 'actions' }, local, ai),
+        h('div', { class: 'actions' }, local, ai, clearBtn),
         h('p', { class: 'meta' }, 'The offline reader stays on this computer and handles contact details, links and labelled lines. The AI reader also understands resumes and prose, and sends the text you pasted to your chosen AI provider.'),
         status,
       ),

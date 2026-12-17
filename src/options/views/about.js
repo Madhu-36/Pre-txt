@@ -24,6 +24,12 @@ export function renderAbout(root) {
       h(
         'section',
         { class: 'card' },
+        h('h2', null, 'Encryption'),
+        h('p', null, 'Your vault is encrypted locally with AES-256-GCM using a key derived from your master password via PBKDF2-SHA256 (600,000 iterations). The unlock key is kept in session memory only and cleared when your browser closes.'),
+      ),
+      h(
+        'section',
+        { class: 'card' },
         h('h2', null, 'Open source'),
         h('p', null, h('a', { href: 'https://github.com/Madhu-36/Pre-txt', target: '_blank', rel: 'noopener noreferrer' }, 'github.com/Madhu-36/Pre-txt')),
       ),

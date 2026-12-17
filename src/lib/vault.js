@@ -107,6 +107,7 @@ export function createVault({ local, session, now = () => Date.now(), iterations
       return serialize(async () => {
         const env = await getEnv();
         if (!env) throw new VaultError('no-vault', 'No vault yet. Create one first.');
+        if (typeof password !== 'string' || !password) throw new VaultError('wrong-password', 'Wrong master password.');
         let opened;
         try {
           opened = await C.openEnvelope(password, env);
@@ -173,6 +174,9 @@ export function createVault({ local, session, now = () => Date.now(), iterations
       return serialize(async () => {
         const c = await load();
         if (!c) throw new VaultError('locked', 'Pre-Txt is locked.');
+        if (typeof oldPassword !== 'string' || !oldPassword) {
+          throw new VaultError('wrong-password', 'The current master password is wrong.');
+        }
         try {
           await C.openEnvelope(oldPassword, c.env);
         } catch {

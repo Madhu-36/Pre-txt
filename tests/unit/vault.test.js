@@ -72,6 +72,8 @@ test('vault: create, lock, unlock; stored data is not plaintext', async () => {
   await vault.lock();
   assert.equal(await vault.isUnlocked(), false);
   await assert.rejects(() => vault.read(), { code: 'locked' });
+  await assert.rejects(() => vault.unlock(null), { code: 'wrong-password' });
+  await assert.rejects(() => vault.unlock(''), { code: 'wrong-password' });
   await assert.rejects(() => vault.unlock('nope-nope-nope'), { code: 'wrong-password' });
   await vault.unlock('master-password');
   assert.equal((await vault.read()).profiles[0].fields.firstName, 'Ada');

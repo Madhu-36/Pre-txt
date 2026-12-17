@@ -4,7 +4,7 @@
 
 Give it your details in any shape: paste a resume, a bio, or a few notes. It sorts them into the right places. Open a job application, a registration form or a visa page, and Pre-Txt works out what each box is asking for, shows you the value it would enter, and fills only what you approve. It never submits a form for you.
 
-> **Status: v0.1, first release.** The logic is covered by 193 unit tests and 48 browser checks (see [Testing](#testing)). It has **not** yet been loaded into a real Chrome as an unpacked extension by its author, so please follow [docs/MANUAL-TEST.md](docs/MANUAL-TEST.md) once before relying on it. The free-AI connections follow each provider's documented API but have not been run against the live services.
+> **Status: v0.1, first release.** The logic is covered by 199 unit tests and 48 browser checks (see [Testing](#testing)). It has **not** yet been loaded into a real Chrome as an unpacked extension by its author, so please follow [docs/MANUAL-TEST.md](docs/MANUAL-TEST.md) once before relying on it. The free-AI connections follow each provider's documented API but have not been run against the live services.
 
 ## What it does
 
@@ -94,7 +94,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces talk to each
 
 ```bash
 npm install            # only needed for the browser tests
-npm test               # 193 unit tests, no browser needed
+npm test               # 199 unit tests, no browser needed
 npx playwright install chromium
 npm run test:e2e       # 48 checks in a real browser
 ```

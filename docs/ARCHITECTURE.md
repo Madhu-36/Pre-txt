@@ -51,4 +51,4 @@ One JSON document, encrypted as a unit (`schema.js`):
 
 ## Testing seams
 
-`createVault` takes storage adapters and a clock; `createRouter` takes a `chromeApi` object; `ai.complete` takes a `fetchImpl`. That is what lets 193 unit tests and the browser suite run without a real extension host.
+`createVault` takes storage adapters and a clock; `createRouter` takes a `chromeApi` object; `ai.complete` takes a `fetchImpl`. That is what lets 199 unit tests and the browser suite run without a real extension host.

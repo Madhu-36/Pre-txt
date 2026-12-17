@@ -83,3 +83,41 @@ LinkedIn: linkedin.com/in/ada`;
   assert.equal(nextPlan.plan.questions[0].suggestion.text, 'I build reliable engines.');
   assert.equal(nextPlan.plan.questions[0].suggestion.status, 'approved');
 });
+
+test('pipeline: router preserves disabled options, social handles import, and profile switching', async () => {
+  const { send } = createEnv();
+  await send({ type: 'create', password: 'master-password' });
+  const parsed = await send({
+    type: 'parseLocal',
+    text: 'Grace Hopper\nDOB: 1906-12\nGitHub: @grace\nLinkedIn: in/grace-hopper\nAddress line 1: 10 Navy Way\nState: California',
+  });
+  const { data } = await send({ type: 'getData' });
+  const profile = getActiveProfile(data);
+  mergeImport(profile, parsed.imported);
+  profile.fields.dateOfBirth = '1906-12';
+  const second = { ...structuredClone(profile), id: 'p_work', name: 'Work', fields: { ...profile.fields, firstName: 'Admiral' } };
+  await send({ type: 'save', sections: { profiles: [profile, second] } });
+  await send({ type: 'setActiveProfile', id: 'p_work' });
+
+  const descriptors = [
+    { id: 'f1', kind: 'text', type: 'text', label: 'First name' },
+    { id: 'f2', kind: 'text', type: 'text', label: 'GitHub' },
+    {
+      id: 'f3',
+      kind: 'select',
+      type: 'select',
+      label: 'State',
+      options: [
+        { value: 'header', text: 'California', disabled: true },
+        { value: 'CA', text: 'CA - California', disabled: false },
+      ],
+    },
+    { id: 'f4', kind: 'select', type: 'select', label: 'Year', section: 'Date of birth', options: [{ value: '1906', text: '1906' }] },
+  ];
+  const res = await send({ type: 'plan', descriptors }, webPage(2));
+  assert.equal(res.profile.name, 'Work');
+  assert.equal(res.plan.rows.find((r) => r.fieldId === 'f1').value, 'Admiral');
+  assert.equal(res.plan.rows.find((r) => r.fieldId === 'f2').value, 'https://github.com/grace');
+  assert.equal(res.plan.rows.find((r) => r.fieldId === 'f3').optionIndex, 1);
+  assert.equal(res.plan.rows.find((r) => r.fieldId === 'f4').value, '1906');
+});

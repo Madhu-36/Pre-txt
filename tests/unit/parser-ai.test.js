@@ -143,6 +143,8 @@ test('providers: chat URL building', () => {
   assert.equal(buildChatUrl('http://localhost:11434/'), 'http://localhost:11434/v1/chat/completions');
   assert.equal(buildChatUrl('https://x.io/v1'), 'https://x.io/v1/chat/completions');
   assert.equal(buildChatUrl('https://x.io/v1/chat/completions'), 'https://x.io/v1/chat/completions');
+  assert.equal(buildChatUrl('https://x.io/?foo=1#bar'), 'https://x.io/v1/chat/completions');
+  assert.equal(buildChatUrl('https://user:pass@x.io'), '');
   assert.equal(buildChatUrl('javascript:alert(1)'), '');
   assert.equal(buildChatUrl('not-a-url'), '');
   assert.equal(buildChatUrl(''), '');

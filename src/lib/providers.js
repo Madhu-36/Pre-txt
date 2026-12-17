@@ -74,8 +74,8 @@ export function buildChatUrl(endpoint) {
   } catch {
     return '';
   }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
-  const e = u.href.replace(/\/+$/, '');
+  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password) return '';
+  const e = `${u.origin}${u.pathname}`.replace(/\/+$/, '');
   if (/\/chat\/completions$/.test(e)) return e;
   if (/\/v\d+$/.test(e)) return `${e}/chat/completions`;
   return `${e}/v1/chat/completions`;
